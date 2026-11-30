@@ -30,6 +30,22 @@
     data-category="{{ Str::slug($commodity['category']) }}"
     aria-label="{{ $commodity['name'] }}, sinyal demo {{ $commodity['signal'] }}"
 >
+    @php
+        $code = strtolower($commodity['id'] ?? '');
+        $fotoBahan = match (strtolower($commodity['category'] ?? '')) {
+            'bawang' => 'bawang', 'ayam' => 'ayam', 'telur' => 'telur', 'minyak goreng' => 'minyak',
+            'cabai' => match (true) {
+                str_contains($code, 'hijau') => 'rawit-hijau',
+                str_contains($code, 'keriting') => 'merah-keriting',
+                str_contains($code, 'besar') => 'merah-besar',
+                default => 'rawit-merah',
+            },
+            default => null,
+        };
+    @endphp
+    @if ($fotoBahan)
+        <img data-bp-commodity-photo src="{{ asset('images/belipas-beranda/'.$fotoBahan.'.webp') }}" alt="Ilustrasi {{ $commodity['name'] }}" loading="lazy" style="display:block;width:100%;height:128px;object-fit:cover;border-radius:8px;margin-bottom:12px">
+    @endif
     <div class="flex items-start justify-between gap-2 pl-1">
         <div class="flex min-w-0 items-center gap-2.5">
             <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {{ $iconTone }}">

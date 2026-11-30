@@ -91,7 +91,7 @@
                                 <tr class="user-recommendations-row" data-recommendation-row data-recommendation-signal="{{ $signalKey }}">
                                     <td data-label="Komoditas &amp; Jenis">
                                         <div class="flex min-w-[210px] items-center gap-3">
-                                            <span class="user-recommendations-commodity-icon is-{{ $item['icon_tone'] }}"><img src="{{ asset('images/'.$item['icon']) }}" alt="" aria-hidden="true"></span>
+                                            <span class="user-recommendations-commodity-icon is-{{ $item['icon_tone'] }}"><x-user.commodity-photo :commodity="$item" :size="42" /></span>
                                             <span class="min-w-0">
                                                 <span class="block font-user-display text-sm font-bold text-user-dashboard-text">{{ $item['name'] }}</span>
                                                 <span class="mt-0.5 block text-[10px] leading-4 text-user-dashboard-secondary">{{ $item['category'] }} · {{ $item['market'] }}</span>

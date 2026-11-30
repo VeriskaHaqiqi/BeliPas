@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="user-app-page">
-    <x-user.dashboard-header :profile="$profile" :active-nav="$activeNav ?? 'dashboard'" :detail-code="$detailCode ?? 'cabai-rawit-merah'" />
+    <x-user.dashboard-header :profile="$profile" :active-nav="$activeNav ?? 'dashboard'" :detail-code="$detailCode ?? ($commodities[0]['id'] ?? 'cabai-rawit-merah')" />
     @yield('content')
     <x-user.logout-confirmation-dialog />
     <x-user.record-shopping-modal :commodities="$commodities ?? []" />
