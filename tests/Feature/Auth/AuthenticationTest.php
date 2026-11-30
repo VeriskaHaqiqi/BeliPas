@@ -3,22 +3,12 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->artisan('migrate', [
-            '--path' => [
-                'database/migrations/0001_01_01_000000_create_users_table.php',
-                'database/migrations/2026_11_28_042954_add_role_and_is_active_to_users_table.php',
-                'database/migrations/2026_11_28_100000_add_business_name_and_phone_to_users_table.php',
-            ],
-        ]);
-    }
+    use RefreshDatabase;
 
     public function test_login_and_register_pages_are_accessible_to_guests(): void
     {
@@ -170,7 +160,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_login_redirects_safely_and_cannot_access_user_only_routes(): void
+    public function test_admin_login_redirects_to_admin_dashboard_and_isolates_roles(): void
     {
         $admin = User::factory()->create([
             'email' => 'admin@belipas.id',
@@ -184,10 +174,31 @@ class AuthenticationTest extends TestCase
             'password' => 'Admin1234',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/admin');
         $this->assertAuthenticatedAs($admin);
 
+        // Authenticated admin visiting /login is redirected to /admin
+        $this->get('/login')->assertRedirect('/admin');
+
+        // Admin can open /admin and cannot open user-only routes
+        $this->get('/admin')->assertStatus(200);
         $this->get('/dashboard')->assertStatus(403);
+
+        // Admin can log out via shared /logout endpoint
+        $this->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_user_role_cannot_access_admin_routes(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->get('/admin')->assertStatus(403);
+        $this->actingAs($user)->get('/admin/commodities')->assertStatus(403);
+        $this->actingAs($user)->get('/admin/markets')->assertStatus(403);
     }
 
     public function test_authenticated_user_can_logout(): void
