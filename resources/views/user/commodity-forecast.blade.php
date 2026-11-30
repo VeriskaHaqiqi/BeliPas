@@ -33,7 +33,13 @@
                         <span class="text-user-dashboard-border" aria-hidden="true">•</span>
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e3e9e7] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[.05em] text-user-dashboard-brand"><i class="size-1.5 rounded-full bg-user-dashboard-brand"></i>Pusat Analisis &amp; Pasokan</span>
                     </div>
-                    <h1 id="forecast-page-heading" class="mt-2 font-user-display text-[32px] font-bold leading-10 tracking-[-.025em] text-user-dashboard-text">Prakiraan Harga 7 Hari</h1>
+                    <div class="mt-2 flex items-center gap-3">
+                        <x-user.commodity-photo :commodity="$commodity" :size="52" />
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-user-dashboard-secondary">{{ $commodity['name'] }}</p>
+                            <h1 id="forecast-page-heading" class="mt-2 font-user-display text-[32px] font-bold leading-10 tracking-[-.025em] text-user-dashboard-text">Prakiraan Harga 7 Hari</h1>
+                        </div>
+                    </div>
                     <p class="mt-1 text-sm leading-6 text-user-dashboard-secondary sm:text-base">Simulasi pergerakan harga komoditas pangan 7 hari ke depan untuk membantu perencanaan belanja dapur UMKM Anda secara efisien.</p>
                 </div>
                 <div class="inline-flex w-fit shrink-0 rounded-full border border-user-dashboard-border bg-[#e9efed] p-1" role="group" aria-label="Pilih horizon prediksi">

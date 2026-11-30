@@ -39,7 +39,7 @@
             <section class="user-detail-heading grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]" aria-labelledby="commodity-heading">
                 <div class="flex min-w-0 items-start gap-4">
                     <span class="flex size-[58px] shrink-0 items-center justify-center rounded-2xl bg-user-dashboard-buy-bg">
-                        <img class="user-detail-commodity-icon" src="{{ asset('images/'.$commodity['icon']) }}" alt="" aria-hidden="true">
+                        <x-user.commodity-photo :commodity="$commodity" :size="56" />
                     </span>
                     <div class="min-w-0">
                         <p class="text-xs font-bold uppercase tracking-[.08em] text-user-dashboard-brand">{{ $commodity['category'] }} · {{ $commodity['unit'] }}</p>
@@ -165,7 +165,7 @@
                     @foreach ($relatedMarkets as $related)
                         <a class="user-detail-related-card" href="{{ route('user.commodities.show', ['code' => $related['id']]) }}">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="flex size-10 items-center justify-center rounded-xl {{ $related['icon_tone'] === 'buy' ? 'bg-user-dashboard-buy-bg' : ($related['icon_tone'] === 'onion' ? 'bg-[#eee9dd]' : ($related['icon_tone'] === 'oil' ? 'bg-[#f6efdc]' : 'bg-user-dashboard-surface')) }}"><img class="user-dashboard-icon" src="{{ asset('images/'.$related['icon']) }}" alt="" aria-hidden="true"></span>
+                                <span class="flex size-10 items-center justify-center rounded-xl {{ $related['icon_tone'] === 'buy' ? 'bg-user-dashboard-buy-bg' : ($related['icon_tone'] === 'onion' ? 'bg-[#eee9dd]' : ($related['icon_tone'] === 'oil' ? 'bg-[#f6efdc]' : 'bg-user-dashboard-surface')) }}"><x-user.commodity-photo :commodity="$related" :size="40" /></span>
                                 <x-user.signal-badge :signal="$related['signal']" />
                             </div>
                             <p class="mt-4 font-user-display text-sm font-bold text-user-dashboard-text">{{ $related['name'] }}</p>
