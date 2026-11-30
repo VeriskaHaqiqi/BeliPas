@@ -1,0 +1,10 @@
+/data/
+/outputs/
+/models/
+__pycache__/
+*.py[cod]
+*.csv
+*.zip
+.env
+.env.*
+.venv/
