@@ -508,8 +508,8 @@ class UserMarketDataService
             str_contains($haystack, 'CABAI') => ['Cabai', 'dashboard-chili.svg', 'buy', 'dashboard-chart-chili.svg'],
             str_contains($haystack, 'BAWANG') => ['Bawang', 'dashboard-onion.svg', 'onion', 'dashboard-chart-onion.svg'],
             str_contains($haystack, 'MINYAK') => ['Minyak Goreng', 'dashboard-oil.svg', 'oil', 'dashboard-chart-oil.svg'],
-            str_contains($haystack, 'AYAM') => ['Ayam', 'dashboard-chicken.svg', 'chicken', 'dashboard-chart-chicken.svg'],
             str_contains($haystack, 'TELUR') => ['Telur', 'dashboard-eggs.svg', 'eggs', 'dashboard-chart-eggs.svg'],
+            str_contains($haystack, 'AYAM') => ['Ayam', 'dashboard-chicken.svg', 'chicken', 'dashboard-chart-chicken.svg'],
             default => ['Lainnya', 'dashboard-nav-commodities.svg', 'wait', 'dashboard-chart-onion.svg'],
         };
     }
