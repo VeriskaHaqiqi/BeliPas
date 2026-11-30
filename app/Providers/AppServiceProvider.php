@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ForecastProviderInterface;
+use App\Services\Ml\MockForecastProvider;
 use App\Services\Ml\NullForecastProvider;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,7 +14,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(ForecastProviderInterface::class, NullForecastProvider::class);
+        $this->app->bind(ForecastProviderInterface::class, function ($app) {
+            if (
+                $app->environment(['local', 'testing'])
+                && config('belipas.ml.mode') === 'mock'
+            ) {
+                return $app->make(MockForecastProvider::class);
+            }
+
+            return $app->make(NullForecastProvider::class);
+        });
     }
 
     /**
