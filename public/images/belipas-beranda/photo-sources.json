@@ -1,0 +1,26 @@
+{
+  "beras.jpg": {
+    "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&h=600&q=82",
+    "source": "https://unsplash.com/de/fotos/weisse-reiskorner-auf-braunem-holztisch--LdilhDx3sk",
+    "author": "Pierre Bamin",
+    "license": "https://unsplash.com/license"
+  },
+  "bawang-putih.jpg": {
+    "url": "https://images.unsplash.com/photo-1592218572066-f0fd2301be11?auto=format&fit=crop&w=900&h=600&q=82",
+    "source": "https://unsplash.com/pt-br/fotografias/bulbo-de-alho-mXVG5YdKB1U",
+    "author": "NordWood Themes",
+    "license": "https://unsplash.com/license"
+  },
+  "sapi.jpg": {
+    "url": "https://images.pexels.com/photos/5313882/pexels-photo-5313882.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "source": "https://www.pexels.com/photo/raw-meat-on-brown-wooden-chopping-board-5313882/",
+    "author": "Javon Swaby",
+    "license": "https://www.pexels.com/license/"
+  },
+  "gula.jpg": {
+    "url": "https://images.pexels.com/photos/37105582/pexels-photo-37105582.jpeg?auto=compress&cs=tinysrgb&w=900",
+    "source": "https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/",
+    "author": "Irma Sjachlan",
+    "license": "https://www.pexels.com/license/"
+  }
+}

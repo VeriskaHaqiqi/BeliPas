@@ -505,7 +505,11 @@ class UserMarketDataService
         $haystack = strtoupper($commodity->code.' '.$commodity->name);
 
         return match (true) {
+            str_contains($haystack, 'BERAS') => ['Beras', 'belipas-beranda/beras.jpg', 'rice', 'dashboard-chart-onion.svg'],
+            str_contains($haystack, 'SAPI') => ['Daging Sapi', 'belipas-beranda/sapi.jpg', 'beef', 'dashboard-chart-chicken.svg'],
+            str_contains($haystack, 'GULA') => ['Gula Pasir', 'belipas-beranda/gula.jpg', 'sugar', 'dashboard-chart-oil.svg'],
             str_contains($haystack, 'CABAI') => ['Cabai', 'dashboard-chili.svg', 'buy', 'dashboard-chart-chili.svg'],
+            str_contains($haystack, 'BAWANG') && str_contains($haystack, 'PUTIH') => ['Bawang', 'belipas-beranda/bawang-putih.jpg', 'onion', 'dashboard-chart-onion.svg'],
             str_contains($haystack, 'BAWANG') => ['Bawang', 'dashboard-onion.svg', 'onion', 'dashboard-chart-onion.svg'],
             str_contains($haystack, 'MINYAK') => ['Minyak Goreng', 'dashboard-oil.svg', 'oil', 'dashboard-chart-oil.svg'],
             str_contains($haystack, 'TELUR') => ['Telur', 'dashboard-eggs.svg', 'eggs', 'dashboard-chart-eggs.svg'],
