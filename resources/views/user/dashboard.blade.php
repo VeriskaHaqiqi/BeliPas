@@ -28,7 +28,7 @@
                             <span>
                                 <strong class="font-semibold text-user-dashboard-brand">{{ $badgeLabel }}</strong>
                                 @if ($is_mock ?? false)
-                                    · <strong class="font-semibold text-user-dashboard-monitor-dot">DATA SIMULASI (Forecast)</strong>
+                                    · <strong class="font-semibold text-user-dashboard-monitor-dot">{{ ($is_historical_replay ?? false) ? 'REPLAY HISTORIS' : 'DATA SIMULASI' }} (Forecast)</strong>
                                 @endif
                                 · diperbarui {{ $updated_at_label }} ({{ $updated_sources_label }})
                             </span>

@@ -36,13 +36,17 @@
                         <h1 id="prediction-page-title">Evaluasi &amp; Akurasi Prediksi</h1>
                         <p>Pelajari cara kerja perkiraan harga BeliPas, arti hasilnya, dan hal yang perlu dipertimbangkan sebelum mengambil keputusan belanja.</p>
                     </div>
-                    <div class="user-prediction-evaluation-status"><span aria-hidden="true">ⓘ</span><span>Evaluasi model: <strong>Belum tersedia</strong></span></div>
+                    <div class="user-prediction-evaluation-status"><span aria-hidden="true">ⓘ</span><span>Evaluasi model: <strong>{{ $modelVersion ?? 'Belum tersedia' }}</strong></span></div>
                 </div>
             </section>
 
             <aside class="user-prediction-data-notice" role="note">
                 <span class="user-prediction-notice-icon" aria-hidden="true">i</span>
-                <p><strong>Hasil evaluasi model belum tersedia.</strong> Nilai akurasi dan metrik pada rancangan Figma merupakan contoh desain. Kami tidak menampilkan angka evaluasi sebelum hasil pengujian model disediakan dan disepakati tim.</p>
+                @if ($evaluationPeriod)
+                    <p><strong>Evaluasi holdout historis.</strong> Metrik menggunakan harga tercatat dan prediksi pada periode uji, bukan jaminan hasil di masa depan. Strategi dipilih dari data validasi; hasil dapat memakai baseline ketika lebih baik pada validasi.</p>
+                @else
+                    <p><strong>Hasil evaluasi model belum tersedia.</strong> Metrik akan tampil setelah bundle model tervalidasi tersedia.</p>
+                @endif
             </aside>
 
             <section class="user-prediction-metrics" aria-label="Ringkasan evaluasi model">
@@ -62,19 +66,19 @@
             <section class="user-prediction-comparison-grid" aria-label="Perbandingan metode dan contoh grafik">
                 <article class="user-prediction-panel user-prediction-method-panel" aria-labelledby="prediction-method-title">
                     <div class="user-prediction-panel-heading">
-                        <div><h2 id="prediction-method-title">Perbandingan Evaluasi</h2><p>Perbandingan baru ditampilkan setelah hasil uji tersedia.</p></div>
-                        <span class="user-prediction-panel-note">Data belum tersedia</span>
+                        <div><h2 id="prediction-method-title">Perbandingan Evaluasi</h2><p>Perbandingan metode pada sampel holdout yang sama.</p></div>
+                        <span class="user-prediction-panel-note">{{ $evaluationPeriod ? 'Evaluasi historis' : 'Data belum tersedia' }}</span>
                     </div>
                     <div class="user-prediction-method-list">
                         @foreach ($comparisonMethods as $index => $method)
-                            <div class="user-prediction-method-row {{ $index === 2 ? 'is-belipas' : '' }}">
+                            <div class="user-prediction-method-row {{ ($method['is_selected'] ?? false) ? 'is-belipas' : '' }}">
                                 <div class="user-prediction-method-label"><strong>{{ $method['name'] }}</strong><span>{{ $method['description'] }}</span></div>
-                                <span class="user-prediction-empty-value">Belum tersedia</span>
+                                <span class="user-prediction-empty-value">{{ $method['value'] ?? 'Belum tersedia' }}</span>
                                 <div class="user-prediction-empty-track" aria-hidden="true"><span></span></div>
                             </div>
                         @endforeach
                     </div>
-                    <div class="user-prediction-period"><span>Jumlah sampel</span><strong>Belum tersedia</strong><span>Periode evaluasi</span><strong>Belum ditetapkan</strong></div>
+                    <div class="user-prediction-period"><span>Pasangan origin-horizon</span><strong>{{ $evaluationPeriod['samples'] ?? 'Belum tersedia' }}</strong><span>Periode evaluasi</span><strong>{{ $evaluationPeriod ? $evaluationPeriod['start'].' – '.$evaluationPeriod['end'] : 'Belum ditetapkan' }}</strong></div>
                 </article>
 
                 <article class="user-prediction-panel user-prediction-chart-panel" aria-labelledby="prediction-chart-title">

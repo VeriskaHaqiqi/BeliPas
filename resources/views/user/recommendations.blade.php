@@ -34,7 +34,7 @@
                 </div>
                 @php
                     $recSourceLabel = ($is_mock ?? false)
-                        ? 'DATA SIMULASI'
+                        ? (($is_historical_replay ?? false) ? 'REPLAY HISTORIS' : 'DATA SIMULASI')
                         : (($data_source ?? 'demo') === 'database' ? 'DATA AKTUAL' : 'DATA DEMO');
                 @endphp
                 <p class="text-[11px] font-semibold uppercase tracking-wide text-user-dashboard-brand">{{ $recSourceLabel }} · rekomendasi aktif hanya bila forecast 1–7 hari tersedia</p>

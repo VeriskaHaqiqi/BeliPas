@@ -50,4 +50,26 @@ class ForecastContractValidatorTest extends TestCase
             ],
         ]);
     }
+
+    public function test_validator_rejects_nonfinite_prices_fractional_horizons_and_wrong_dates(): void
+    {
+        $validator = new ForecastContractValidator(new RecommendationService());
+        $valid = (new MockForecastProvider($validator))->getForecast('CABAI_RAWIT', 'PASAR_TURI');
+        foreach (['infinite_price', 'fractional_horizon', 'wrong_date'] as $case) {
+            $payload = $valid;
+            if ($case === 'infinite_price') {
+                $payload['predictions'][0]['predicted_price'] = INF;
+            } elseif ($case === 'fractional_horizon') {
+                $payload['predictions'][0]['horizon'] = 1.5;
+            } else {
+                $payload['predictions'][0]['forecast_date'] = '2026-12-09';
+            }
+            try {
+                $validator->normalize($payload);
+                $this->fail('Invalid payload accepted: '.$case);
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
 }
