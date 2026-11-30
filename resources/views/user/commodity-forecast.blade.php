@@ -15,7 +15,7 @@
         $hasForecast = count($forecastRows) > 0;
         $horizon = request()->integer('horizon') === 3 ? 3 : 7;
         $statusLabel = ($commodity['is_mock'] ?? false)
-            ? 'DATA SIMULASI'
+            ? (($commodity['is_historical_replay'] ?? false) ? 'REPLAY HISTORIS' : 'DATA SIMULASI')
             : (($commodity['data_source'] ?? 'demo') === 'database'
                 ? ($hasForecast ? 'DATA AKTUAL' : 'BELUM TERSEDIA')
                 : 'DATA DEMO');
@@ -99,17 +99,17 @@
                 @if ($hasForecast && count($commodity['history']))
                     <x-user.price-forecast-chart :commodity="$commodity" />
                     <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-user-dashboard-border pt-3 text-[11px] text-user-dashboard-secondary" aria-label="Legenda grafik">
-                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line"></i>Harga aktual · 14 hari terakhir (demo)</span>
-                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line is-forecast"></i>Proyeksi 7 hari (demo)</span>
+                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line"></i>Riwayat harga · 14 observasi terakhir</span>
+                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line is-forecast"></i>Proyeksi H+1–H+7</span>
                         <span class="inline-flex items-center gap-2"><i class="user-detail-legend-area"></i>Rentang ilustrasi</span>
                     </div>
                 @else
                     <div class="mt-4 rounded-xl border border-dashed border-user-dashboard-border bg-[#fbfdfc] px-5 py-12 text-center">
                         <p class="font-semibold text-user-dashboard-text">Prakiraan belum tersedia</p>
-                        <p class="mt-2 text-sm text-user-dashboard-secondary">Riwayat harga dan forecast demo untuk {{ $commodity['name'] }} belum disediakan. Nilai produksi akan ditampilkan setelah kontrak data dengan tim Supabase dan ML disepakati.</p>
+                        <p class="mt-2 text-sm text-user-dashboard-secondary">Prakiraan untuk {{ $commodity['name'] }} belum tersedia. Riwayat harga dapat dilihat di halaman Detail Komoditas.</p>
                     </div>
                 @endif
-                <p class="mt-3 text-[11px] leading-5 text-user-dashboard-secondary">Harga historis ditampilkan dengan garis solid; proyeksi ditampilkan dengan garis putus-putus. Seluruh seri pada halaman ini merupakan fixture demo dan bukan data pasar aktual atau keluaran model produksi.</p>
+                <p class="mt-3 text-[11px] leading-5 text-user-dashboard-secondary">Riwayat ditampilkan dengan garis solid; proyeksi dengan garis putus-putus. Status sumber dan replay mengikuti label di atas. Prediksi tidak disimpan sebagai harga tercatat.</p>
                 <a class="mt-2 inline-flex text-xs font-semibold text-user-dashboard-brand hover:underline" href="{{ route('user.prediction.explanation', ['code' => $commodity['id']]) }}">Pelajari cara membaca dan mengevaluasi prediksi <span class="ml-1" aria-hidden="true">→</span></a>
             </section>
 
@@ -117,7 +117,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-user-dashboard-border bg-[#f7faf9] px-5 py-3.5">
                     <div>
                         <h2 id="forecast-table-heading" class="font-user-display text-base font-bold text-user-dashboard-text">Rincian Proyeksi 7 Hari Mendatang</h2>
-                        <p class="mt-0.5 text-[11px] leading-4 text-user-dashboard-secondary">Gunakan jadwal ilustratif ini untuk memahami perubahan harga harian.</p>
+                        <p class="mt-0.5 text-[11px] leading-4 text-user-dashboard-secondary">Periksa tanggal acuan dan status replay sebelum menggunakan hasil proyeksi.</p>
                     </div>
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-user-dashboard-border bg-user-dashboard-surface px-3 py-1.5 text-[10px] font-semibold text-user-dashboard-secondary">
                         <img class="user-dashboard-icon" src="{{ asset('images/dashboard-market.svg') }}" alt="" aria-hidden="true">Pasar acuan: {{ $commodity['market'] }}
@@ -127,7 +127,7 @@
                 @if ($hasForecast)
                     <div class="overflow-x-auto">
                         <table class="user-forecast-table w-full min-w-[640px] text-left text-xs">
-                            <thead><tr><th scope="col">Tanggal</th><th scope="col">Perkiraan harga</th><th scope="col">Selisih vs hari ini</th></tr></thead>
+                            <thead><tr><th scope="col">Tanggal</th><th scope="col">Perkiraan harga</th><th scope="col">Selisih vs harga acuan</th></tr></thead>
                             <tbody>
                                 @foreach ($forecastRows as $index => $forecast)
                                     <tr data-forecast-row data-horizon-day="{{ $index + 1 }}" data-forecast-price="{{ $forecast['value'] }}" data-forecast-percent="{{ $forecast['change_percent'] }}" data-forecast-date="{{ $forecast['date'] }}" data-forecast-weekday="{{ $forecast['weekday'] }}" @if ($forecast['value'] === $peakPrice) class="is-peak" @endif>
@@ -139,23 +139,23 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="border-t border-user-dashboard-border px-5 py-2.5 text-[10px] leading-4 text-user-dashboard-secondary">Diperbarui: {{ $commodity['updated_at_label'] }} · Semua angka prakiraan adalah data demo.</p>
+                    <p class="border-t border-user-dashboard-border px-5 py-2.5 text-[10px] leading-4 text-user-dashboard-secondary">Diperbarui: {{ $commodity['updated_at_label'] }} · Prediksi merupakan estimasi, bukan harga tercatat.</p>
                 @else
                     <div class="px-6 py-10 text-center">
                         <p class="font-semibold text-user-dashboard-text">Belum ada rincian prakiraan</p>
-                        <p class="mt-2 text-sm text-user-dashboard-secondary">Data demo 7 hari belum tersedia untuk komoditas ini.</p>
+                        <p class="mt-2 text-sm text-user-dashboard-secondary">Prakiraan tervalidasi belum tersedia untuk komoditas ini.</p>
                     </div>
                 @endif
 
                 <div class="user-forecast-action-banner flex flex-wrap items-center justify-between gap-4 border-t border-user-dashboard-border px-5 py-3.5">
-                    <p class="max-w-3xl text-[11px] leading-5 text-user-dashboard-secondary">Ingin melihat konteks sinyal pembelian sebelum merencanakan stok? Buka detail komoditas untuk membaca ringkasan harga dan rekomendasi demonya.</p>
+                    <p class="max-w-3xl text-[11px] leading-5 text-user-dashboard-secondary">Ingin melihat konteks sinyal pembelian sebelum merencanakan stok? Buka detail komoditas untuk membaca ringkasan harga dan rekomendasinya.</p>
                     <a href="{{ route('user.commodities.show', ['code' => $commodity['id']]) }}" class="user-forecast-action-button">Lihat detail {{ $commodity['category'] }} <span aria-hidden="true">→</span></a>
                 </div>
             </section>
 
             <aside class="user-forecast-disclaimer rounded-xl border border-user-dashboard-border bg-[#eff5f3] px-4 py-3" aria-label="Disclaimer dan metodologi">
                 <h2 class="flex items-center gap-2 text-xs font-bold text-user-dashboard-text"><span class="flex size-4 items-center justify-center rounded-full border border-user-dashboard-brand text-[10px] text-user-dashboard-brand" aria-hidden="true">i</span>Disclaimer &amp; Metodologi BeliPas</h2>
-                <p class="mt-1 text-[10px] leading-4 text-user-dashboard-secondary">Halaman ini menggunakan fixture DATA DEMO untuk pratinjau antarmuka, bukan data pasar aktual atau hasil XGBoost. Forecast merupakan estimasi, bukan kepastian; konfirmasi harga dan ketersediaan langsung ke pemasok sebelum transaksi.</p>
+                <p class="mt-1 text-[10px] leading-4 text-user-dashboard-secondary">Sumber data ditunjukkan pada label di atas. Replay historis merupakan evaluasi masa lalu, bukan prediksi live. Forecast merupakan estimasi, bukan kepastian; konfirmasi harga dan ketersediaan langsung ke pemasok sebelum transaksi.</p>
             </aside>
         </div>
     </main>

@@ -11,6 +11,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="user-app-page">
+    @php
+        $hasHistoricalReplay = ($is_historical_replay ?? false) || ($commodity['is_historical_replay'] ?? false);
+    @endphp
+    @if ($hasHistoricalReplay)
+        <aside class="border-b border-user-dashboard-border bg-user-dashboard-surface px-6 py-3 text-sm text-user-dashboard-brand" role="note">
+            <strong>REPLAY HISTORIS</strong> · Prediksi menggunakan tanggal acuan historis, bukan prediksi live. Harga tercatat tetap terpisah dari hasil model. Cakupan wilayah mengikuti pasar acuan yang ditampilkan.
+        </aside>
+    @endif
     <x-user.dashboard-header :profile="$profile" :active-nav="$activeNav ?? 'dashboard'" :detail-code="$detailCode ?? ($commodities[0]['id'] ?? 'cabai-rawit-merah')" />
     @yield('content')
     <x-user.logout-confirmation-dialog />

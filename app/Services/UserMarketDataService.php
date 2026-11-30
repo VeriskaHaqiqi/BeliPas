@@ -30,8 +30,10 @@ class UserMarketDataService
             $signalCounts = array_fill_keys(['BUY NOW', 'WAIT', 'MONITOR'], 0);
             $hasMockForecast = false;
             $hasTestData = false;
+            $hasReplay = false;
 
             foreach ($commodities as $item) {
+                $hasReplay = $hasReplay || ($item['is_historical_replay'] ?? false);
                 if (isset($item['signal'], $signalCounts[$item['signal']])) {
                     $signalCounts[$item['signal']]++;
                 }
@@ -62,6 +64,7 @@ class UserMarketDataService
                 'data_source' => 'database',
                 'is_mock' => $hasMockForecast,
                 'is_test_data' => $hasTestData,
+                'is_historical_replay' => $hasReplay,
                 'profile' => $profile,
                 'market' => $latestRecord?->market?->name ?? 'Belum ada pasar acuan',
                 'updated_at_label' => $latestRecord?->price_date?->translatedFormat('d M Y') ?? 'Belum ada pembaruan harga',
@@ -152,6 +155,7 @@ class UserMarketDataService
                 'forecast_updated_at' => $forecastBundle['generated_at'],
                 'model_version' => $forecastBundle['model_version'],
                 'is_mock' => $forecastBundle['is_mock'],
+                'is_historical_replay' => $forecastBundle['is_historical_replay'],
                 'recommendation' => $forecastBundle['recommendation'],
             ];
         }
@@ -180,9 +184,11 @@ class UserMarketDataService
             $items = [];
             $hasMock = false;
             $hasTestData = false;
+            $hasReplay = false;
 
             foreach ($commodities as $commodity) {
                 $detail = self::detail($commodity['id']);
+                $hasReplay = $hasReplay || ($detail['is_historical_replay'] ?? false);
                 $rec = $detail['recommendation'] ?? ['available' => false, 'signal' => null, 'reason' => 'Forecast harga 1–7 hari belum tersedia.'];
                 $available = (bool) ($rec['available'] ?? false);
                 $signal = $available ? ($rec['signal'] ?? null) : null;
@@ -225,6 +231,7 @@ class UserMarketDataService
                 'data_source' => 'database',
                 'is_mock' => $hasMock,
                 'is_test_data' => $hasTestData,
+                'is_historical_replay' => $hasReplay,
                 'items' => $items,
                 'counts' => $counts,
                 'unavailable_count' => count($items) - array_sum($counts),
@@ -407,6 +414,7 @@ class UserMarketDataService
             'updated_at_label' => $latest?->price_date?->translatedFormat('d M Y') ?? 'Belum tersedia',
             'data_source' => 'database',
             'is_mock' => $forecastBundle['is_mock'],
+            'is_historical_replay' => $forecastBundle['is_historical_replay'],
             'is_test_data' => $isTestData,
         ];
     }
@@ -427,6 +435,7 @@ class UserMarketDataService
             'generated_at' => null,
             'model_version' => null,
             'is_mock' => false,
+            'is_historical_replay' => false,
         ];
 
         try {
@@ -460,9 +469,9 @@ class UserMarketDataService
 
         $sourceDate = Carbon::parse($normalized['source_last_date']);
         $rows = [[
-            'label' => 'Hari ini',
+            'label' => ($normalized['is_historical_replay'] ?? false) ? 'Tanggal acuan' : 'Hari ini',
             'date' => $sourceDate->translatedFormat('d M Y'),
-            'weekday' => 'Hari ini',
+            'weekday' => ($normalized['is_historical_replay'] ?? false) ? 'Tanggal acuan' : 'Hari ini',
             'value' => $basePrice,
             'change' => 0.0,
             'change_percent' => '0.0%',
@@ -494,6 +503,7 @@ class UserMarketDataService
             'generated_at' => $normalized['generated_at'],
             'model_version' => $normalized['model_version'],
             'is_mock' => (bool) ($normalized['is_mock'] ?? false),
+            'is_historical_replay' => (bool) ($normalized['is_historical_replay'] ?? false),
         ];
     }
 

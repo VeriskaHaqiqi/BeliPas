@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-VERSION = "belipas-xgb-v2"
+VERSION = "belipas-xgb-v3"
 HORIZONS = range(1, 8)
 LAGS = (1, 2, 3, 7, 14, 28)
 WINDOWS = (3, 7, 14, 28)
@@ -133,7 +133,9 @@ def fit_series(g, out, kind, explicit_cuts=None):
              "generated_at":now.isoformat(timespec="seconds"),"model_version":VERSION,
              "is_mock":True,"predictions":forecasts}
     assert [p["horizon"] for p in forecasts]==list(HORIZONS) and len({p["forecast_date"] for p in forecasts})==7
-    meta={"kind":kind,"unit":str(g.unit.iloc[0]),"source_name":str(g.source_name.iloc[0]),"observations":len(g),
+    meta={"commodity_code":codes[0],"market_code":codes[1],"model_version":VERSION,
+          "trained_at":now.isoformat(timespec="seconds"),"xgboost_version":xgb.__version__,
+          "kind":kind,"unit":str(g.unit.iloc[0]),"source_name":str(g.source_name.iloc[0]),"observations":len(g),
           "calendar_days":len(observed),"missing_calendar_days":int(observed.isna().sum()),
           "first_observation":str(observed.index.min().date()),"last_observation":str(origin.date()),
           "validation_start":str(cuts[0].date()),"calibration_start":str(cuts[1].date()),"test_start":str(cuts[2].date()),

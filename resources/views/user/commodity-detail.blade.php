@@ -11,7 +11,7 @@
             default => 'Rekomendasi belum tersedia karena data prakiraan 1–7 hari belum lengkap atau belum tersedia.',
         };
         $dataBadge = ($commodity['is_mock'] ?? false)
-            ? 'DATA SIMULASI'
+            ? (($commodity['is_historical_replay'] ?? false) ? 'REPLAY HISTORIS' : 'DATA SIMULASI')
             : (($commodity['is_test_data'] ?? false)
                 ? 'DATA UJI LOKAL'
                 : (($commodity['data_source'] ?? 'demo') === 'database' ? 'DATA AKTUAL' : 'DATA DEMO'));
@@ -47,7 +47,7 @@
                         <p class="mt-1 max-w-3xl text-sm leading-5 text-user-dashboard-secondary">{{ $commodity['description'] }}</p>
                         <p class="mt-2 flex items-center gap-1.5 text-xs leading-4 text-user-dashboard-secondary">
                             <img class="user-dashboard-icon" src="{{ asset('images/dashboard-market.svg') }}" alt="" aria-hidden="true">
-                            Pasar acuan demo: {{ $commodity['market'] }}
+                            Wilayah/pasar acuan: {{ $commodity['market'] }}
                         </p>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
                 </div>
             </section>
 
-            <section class="user-detail-recommendation grid gap-4 rounded-2xl border border-user-dashboard-border border-t-4 bg-white p-5 shadow-sm {{ $commodity['signal'] === 'BUY NOW' ? 'border-t-user-dashboard-buy-dot' : ($commodity['signal'] === 'WAIT' ? 'border-t-user-dashboard-brand-light' : 'border-t-user-dashboard-monitor-dot') }} lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center" aria-label="Rekomendasi demo">
+            <section class="user-detail-recommendation grid gap-4 rounded-2xl border border-user-dashboard-border border-t-4 bg-white p-5 shadow-sm {{ $commodity['signal'] === 'BUY NOW' ? 'border-t-user-dashboard-buy-dot' : ($commodity['signal'] === 'WAIT' ? 'border-t-user-dashboard-brand-light' : 'border-t-user-dashboard-monitor-dot') }} lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center" aria-label="Rekomendasi">
                 <div class="flex min-w-0 items-start gap-4">
                     <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl {{ $commodity['signal'] === 'BUY NOW' ? 'bg-user-dashboard-buy-bg' : ($commodity['signal'] === 'WAIT' ? 'bg-user-dashboard-wait-bg' : 'bg-user-dashboard-monitor-bg') }}">
                         <img class="user-dashboard-icon" src="{{ asset('images/'.$commodity['signal_icon']) }}" alt="" aria-hidden="true">
@@ -102,15 +102,15 @@
                 @if (count($commodity['history']))
                     <x-user.price-forecast-chart :commodity="$commodity" />
                     <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-user-dashboard-secondary" aria-label="Legenda grafik">
-                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line"></i>Harga historis (demo)</span>
-                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line is-forecast"></i>Proyeksi (demo)</span>
+                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line"></i>Riwayat harga</span>
+                        <span class="inline-flex items-center gap-2"><i class="user-detail-legend-line is-forecast"></i>Proyeksi</span>
                         <span class="inline-flex items-center gap-2"><i class="user-detail-legend-area"></i>Area ilustrasi</span>
                     </div>
-                    <p class="mt-3 border-t border-user-dashboard-border pt-3 text-xs leading-5 text-user-dashboard-secondary">Seri dan proyeksi di atas adalah data demo untuk pratinjau antarmuka. Angka ini bukan data pasar aktual atau keluaran model XGBoost.</p>
+                    <p class="mt-3 border-t border-user-dashboard-border pt-3 text-xs leading-5 text-user-dashboard-secondary">Riwayat mengikuti sumber data yang ditandai di atas. Proyeksi merupakan estimasi, bukan harga tercatat. Replay historis tidak mewakili prediksi live.</p>
                 @else
                     <div class="mt-5 rounded-xl border border-dashed border-user-dashboard-border bg-[#fbfdfc] px-6 py-14 text-center">
                         <p class="font-semibold text-user-dashboard-text">Grafik belum tersedia</p>
-                        <p class="mt-2 text-sm text-user-dashboard-secondary">Riwayat dan proyeksi demo untuk komoditas ini belum disediakan. Grafik akan tampil setelah sumber data disepakati tim.</p>
+                        <p class="mt-2 text-sm text-user-dashboard-secondary">Riwayat dan proyeksi untuk komoditas ini belum tersedia.</p>
                     </div>
                 @endif
             </section>
@@ -120,7 +120,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 id="forecast-heading" class="font-user-display text-lg font-bold leading-6 text-user-dashboard-text">Proyeksi Rinci Harga</h2>
-                            <span class="rounded-full bg-user-dashboard-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">DATA DEMO</span>
+                            <span class="rounded-full bg-user-dashboard-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">HARGA &amp; PROYEKSI</span>
                         </div>
                         <p class="mt-1 text-xs leading-4 text-user-dashboard-secondary">
                             {{ $commodity['price'] !== null ? 'Ilustrasi perubahan harga terhadap harga hari ini Rp'.$commodity['price'].'/'.$commodity['unit'].'.' : 'Menunggu data harga dan prakiraan 1–7 hari.' }}
@@ -131,7 +131,7 @@
                 @if (count($commodity['forecast']))
                     <div class="overflow-x-auto">
                         <table class="user-detail-table w-full min-w-[680px] text-left text-sm">
-                            <thead><tr><th scope="col">Horizon</th><th scope="col">Perkiraan harga</th><th scope="col">Selisih vs harga hari ini</th><th scope="col">Sinyal demo</th></tr></thead>
+                            <thead><tr><th scope="col">Horizon</th><th scope="col">Perkiraan harga</th><th scope="col">Selisih vs harga acuan</th><th scope="col">Sinyal</th></tr></thead>
                             <tbody>
                                 @foreach (array_slice($commodity['forecast'], 1) as $index => $forecast)
                                     <tr data-forecast-row data-horizon-day="{{ $index + 1 }}" data-forecast-price="{{ $forecast['value'] }}">
@@ -144,11 +144,11 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="border-t border-user-dashboard-border px-5 py-3 text-xs leading-5 text-user-dashboard-secondary">Tabel memuat nilai ilustrasi untuk horizon yang dipilih. Seluruh nilai adalah data demo, bukan prediksi produksi.</p>
+                    <p class="border-t border-user-dashboard-border px-5 py-3 text-xs leading-5 text-user-dashboard-secondary">Tabel memuat estimasi untuk horizon yang dipilih. Status data mengikuti label di atas; estimasi terpisah dari harga tercatat.</p>
                 @else
                     <div class="px-6 py-12 text-center">
                         <p class="font-semibold text-user-dashboard-text">Proyeksi belum tersedia</p>
-                        <p class="mt-2 text-sm text-user-dashboard-secondary">Belum ada seri proyeksi demo untuk komoditas ini. Sinyal di atas hanya contoh tampilan dari data Beranda.</p>
+                        <p class="mt-2 text-sm text-user-dashboard-secondary">Belum ada prakiraan tervalidasi untuk komoditas ini. Rekomendasi tersedia setelah ketujuh horizon lengkap.</p>
                     </div>
                 @endif
             </section>
@@ -157,7 +157,7 @@
                 <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
                     <div>
                         <h2 id="related-heading" class="font-user-display text-lg font-bold leading-6 text-user-dashboard-text">Komoditas lain yang dipantau</h2>
-                        <p class="mt-1 text-xs leading-4 text-user-dashboard-secondary">Nilai mengikuti fixture demo yang sama dengan Beranda.</p>
+                        <p class="mt-1 text-xs leading-4 text-user-dashboard-secondary">Harga mengikuti sumber yang sama dengan Beranda.</p>
                     </div>
                     <a class="text-xs font-semibold text-user-dashboard-brand hover:underline" href="{{ route('user.dashboard') }}">Kembali ke Beranda →</a>
                 </div>

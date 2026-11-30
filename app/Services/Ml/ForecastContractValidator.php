@@ -26,8 +26,13 @@ class ForecastContractValidator
         }
 
         $currentPrice = is_numeric($payload['current_price']) ? (float) $payload['current_price'] : 0.0;
-        if ($currentPrice <= 0) {
+        if (! is_finite($currentPrice) || $currentPrice <= 0) {
             throw new InvalidArgumentException('ML forecast current_price must be positive.');
+        }
+
+        $sourceDate = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $payload['source_last_date']);
+        if (! $sourceDate || $sourceDate->format('Y-m-d') !== $payload['source_last_date']) {
+            throw new InvalidArgumentException('Invalid ML source date.');
         }
 
         $predictions = $payload['predictions'];
@@ -47,8 +52,11 @@ class ForecastContractValidator
             $horizon = (int) $item['horizon'];
             $predictedPrice = is_numeric($item['predicted_price']) ? (float) $item['predicted_price'] : 0.0;
 
-            if ($horizon < 1 || $horizon > 7 || isset($seenHorizons[$horizon]) || $predictedPrice <= 0) {
+            if ((string) $horizon !== (string) $item['horizon'] || $horizon < 1 || $horizon > 7 || isset($seenHorizons[$horizon]) || ! is_finite($predictedPrice) || $predictedPrice <= 0) {
                 throw new InvalidArgumentException("Invalid ML horizon or predicted_price at horizon {$horizon}.");
+            }
+            if ($item['forecast_date'] !== $sourceDate->modify('+'.$horizon.' days')->format('Y-m-d')) {
+                throw new InvalidArgumentException('ML forecast date does not match its horizon.');
             }
 
             $seenHorizons[$horizon] = true;
@@ -85,6 +93,7 @@ class ForecastContractValidator
             'predictions' => array_values($normalizedPredictions),
             'recommendation' => $recommendation,
             'is_mock' => (bool) ($payload['is_mock'] ?? false),
+            'is_historical_replay' => (bool) ($payload['is_historical_replay'] ?? false),
         ];
     }
 }
