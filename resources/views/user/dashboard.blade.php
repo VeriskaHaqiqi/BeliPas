@@ -58,7 +58,13 @@
                 </div>
 
                 <div class="user-dashboard-filter-list flex items-center gap-2 overflow-x-auto" role="group" aria-label="Filter kategori komoditas">
-                    @foreach ([['all', 'Semua'], ['cabai', 'Cabai'], ['bawang', 'Bawang'], ['minyak-goreng', 'Minyak Goreng'], ['ayam', 'Ayam'], ['telur', 'Telur']] as [$key, $label])
+                    @php
+                        $categoryFilters = [['all', 'Semua']];
+                        foreach (collect($commodities)->pluck('category')->filter()->unique() as $category) {
+                            $categoryFilters[] = [Str::slug($category), $category];
+                        }
+                    @endphp
+                    @foreach ($categoryFilters as [$key, $label])
                         <button
                             class="user-dashboard-filter {{ $loop->first ? 'is-active' : '' }}"
                             type="button"

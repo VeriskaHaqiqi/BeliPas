@@ -52,7 +52,7 @@
                 @foreach ($commodities as $item)
                     <a href="{{ route('user.commodities.forecast', ['code' => $item['id']]) }}" class="user-forecast-filter {{ $item['id'] === $commodity['id'] ? 'is-active' : '' }}" @if ($item['id'] === $commodity['id']) aria-current="page" @endif>
                         <img src="{{ asset('images/'.$item['icon']) }}" alt="" aria-hidden="true">
-                        <span>{{ $item['category'] === 'Cabai' ? 'Cabai' : ($item['category'] === 'Ayam' ? 'Ayam' : ($item['category'] === 'Telur' ? 'Telur' : ($item['category'] === 'Bawang' ? 'Bawang' : 'Minyak Goreng'))) }}</span>
+                        <span>{{ $item['name'] }}</span>
                     </a>
                 @endforeach
             </nav>
