@@ -4,11 +4,17 @@
 
 @section('content')
     @php
-        $recommendationCopy = match ($commodity['signal']) {
-            'BUY NOW' => 'Sinyal demo menyarankan pembelian sekarang untuk kebutuhan operasional. Gunakan jumlah sesuai kebutuhan usaha dan pantau pembaruan harga.',
-            'WAIT' => 'Sinyal demo menyarankan untuk menunggu sambil memantau perubahan harga sebelum membeli stok berikutnya.',
-            default => 'Sinyal demo menyarankan pemantauan rutin. Pertimbangkan pembelian berdasarkan kebutuhan stok usaha.',
+        $recommendationCopy = $commodity['reason'] ?? match ($commodity['signal']) {
+            'BUY NOW' => 'Sinyal menyarankan pembelian sekarang untuk kebutuhan operasional. Gunakan jumlah sesuai kebutuhan usaha dan pantau pembaruan harga.',
+            'WAIT' => 'Sinyal menyarankan untuk menunggu sambil memantau perubahan harga sebelum membeli stok berikutnya.',
+            'MONITOR' => 'Sinyal menyarankan pemantauan rutin. Pertimbangkan pembelian berdasarkan kebutuhan stok usaha.',
+            default => 'Rekomendasi belum tersedia karena data prakiraan 1–7 hari belum lengkap atau belum tersedia.',
         };
+        $dataBadge = ($commodity['is_mock'] ?? false)
+            ? 'DATA SIMULASI'
+            : (($commodity['is_test_data'] ?? false)
+                ? 'DATA UJI LOKAL'
+                : (($commodity['data_source'] ?? 'demo') === 'database' ? 'DATA AKTUAL' : 'DATA DEMO'));
         $relatedMarkets = collect($relatedCommodities)->take(3);
     @endphp
 
@@ -67,7 +73,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <x-user.signal-badge :signal="$commodity['signal']" />
                             <span class="text-sm font-semibold text-user-dashboard-text">{{ $commodity['signal_detail'] }}</span>
-                            <span class="rounded-full bg-user-dashboard-surface px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">DATA DEMO</span>
+                            <span class="rounded-full bg-user-dashboard-surface px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">{{ $dataBadge }}</span>
                         </div>
                         <p class="mt-2 text-sm leading-5 text-user-dashboard-secondary">{{ $recommendationCopy }}</p>
                     </div>
@@ -80,7 +86,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 id="chart-heading" class="font-user-display text-xl font-bold leading-7 text-user-dashboard-text">Tren Harga &amp; Proyeksi</h2>
-                            <span class="rounded-full bg-user-dashboard-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">DATA DEMO</span>
+                            <span class="rounded-full bg-user-dashboard-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">{{ $dataBadge }}</span>
                         </div>
                         <p class="mt-1 text-sm leading-5 text-user-dashboard-secondary">Riwayat dan ilustrasi proyeksi harga {{ strtolower($commodity['name']) }}.</p>
                     <a class="mt-2 inline-flex text-xs font-semibold text-user-dashboard-brand hover:underline" href="{{ route('user.prediction.explanation', ['code' => $commodity['id']]) }}">Bagaimana akurasi prediksi dijelaskan? <span class="ml-1" aria-hidden="true">→</span></a>

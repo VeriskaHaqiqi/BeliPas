@@ -80,7 +80,7 @@
                 <article class="user-prediction-panel user-prediction-chart-panel" aria-labelledby="prediction-chart-title">
                     <div class="user-prediction-panel-heading user-prediction-chart-heading">
                         <div><h2 id="prediction-chart-title">Harga Historis &amp; Ilustrasi Proyeksi</h2><p>{{ $commodity['name'] }} · {{ $commodity['market'] }} ({{ $commodity['unit'] }})</p></div>
-                        <span class="user-prediction-demo-badge">DATA DEMO</span>
+                        <span class="user-prediction-demo-badge">{{ ($commodity['is_mock'] ?? false) ? 'DATA SIMULASI' : (($commodity['data_source'] ?? 'demo') === 'database' ? 'DATA AKTUAL' : 'DATA DEMO') }}</span>
                     </div>
 
                     @if (count($commodity['history']) > 1 && count($commodity['forecast']) > 1)

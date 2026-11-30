@@ -32,7 +32,12 @@
                         <span>Diperbarui: <strong class="font-bold text-user-dashboard-text">{{ $updated_at_label }}</strong></span>
                     </p>
                 </div>
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-user-dashboard-brand">DATA DEMO · rekomendasi aktif hanya bila forecast 1–7 hari tersedia</p>
+                @php
+                    $recSourceLabel = ($is_mock ?? false)
+                        ? 'DATA SIMULASI'
+                        : (($data_source ?? 'demo') === 'database' ? 'DATA AKTUAL' : 'DATA DEMO');
+                @endphp
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-user-dashboard-brand">{{ $recSourceLabel }} · rekomendasi aktif hanya bila forecast 1–7 hari tersedia</p>
             </section>
 
             <section class="user-recommendations-summary flex flex-col justify-between gap-4 rounded-xl bg-user-dashboard-surface p-5 shadow-sm 2xl:flex-row 2xl:items-center" aria-label="Ringkasan rekomendasi demo">
@@ -95,8 +100,12 @@
                                         </div>
                                     </td>
                                     <td data-label="Harga Hari Ini">
-                                        <span class="whitespace-nowrap font-user-display text-base font-bold text-user-dashboard-text">Rp{{ $item['price'] }}</span>
-                                        <span class="ml-1 text-[10px] text-user-dashboard-secondary">/{{ $item['unit'] }}</span>
+                                        @if ($item['price'] !== null)
+                                            <span class="whitespace-nowrap font-user-display text-base font-bold text-user-dashboard-text">Rp{{ $item['price'] }}</span>
+                                            <span class="ml-1 text-[10px] text-user-dashboard-secondary">/{{ $item['unit'] }}</span>
+                                        @else
+                                            <span class="font-semibold text-user-dashboard-secondary">Belum tersedia</span>
+                                        @endif
                                     </td>
                                     <td data-label="Estimasi 3 Hari">
                                         @if ($item['recommendation_available'])
@@ -156,19 +165,21 @@
                 </div>
             </section>
 
-            <section class="user-recommendations-impact-card flex flex-col items-start justify-between gap-5 rounded-xl p-6 shadow-sm sm:flex-row sm:items-center" aria-label="Efisiensi belanja demo">
-                <div class="flex min-w-0 items-center gap-4">
-                    <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/15"><img class="user-dashboard-icon" src="{{ asset('images/dashboard-savings.svg') }}" alt="" aria-hidden="true"></span>
-                    <div>
-                        <span class="inline-flex rounded-full bg-user-dashboard-wait-bg px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-user-dashboard-wait-text">DATA DEMO · estimasi ilustratif</span>
-                        <h2 class="mt-2 font-user-display text-lg font-semibold text-white">Potensi Penghematan Mingguan: Hingga Rp{{ $demo_savings }}</h2>
-                        <p class="mt-1 max-w-2xl text-xs leading-5 text-white/80">Contoh visual rancangan, bukan hasil kalkulasi aktual. Keputusan pembelian tetap berada pada pengguna.</p>
+            @if ($demo_savings !== null)
+                <section class="user-recommendations-impact-card flex flex-col items-start justify-between gap-5 rounded-xl p-6 shadow-sm sm:flex-row sm:items-center" aria-label="Efisiensi belanja demo">
+                    <div class="flex min-w-0 items-center gap-4">
+                        <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/15"><img class="user-dashboard-icon" src="{{ asset('images/dashboard-savings.svg') }}" alt="" aria-hidden="true"></span>
+                        <div>
+                            <span class="inline-flex rounded-full bg-user-dashboard-wait-bg px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-user-dashboard-wait-text">DATA DEMO · estimasi ilustratif</span>
+                            <h2 class="mt-2 font-user-display text-lg font-semibold text-white">Potensi Penghematan Mingguan: Hingga Rp{{ $demo_savings }}</h2>
+                            <p class="mt-1 max-w-2xl text-xs leading-5 text-white/80">Contoh visual rancangan, bukan hasil kalkulasi aktual. Keputusan pembelian tetap berada pada pengguna.</p>
+                        </div>
                     </div>
-                </div>
-                <button class="user-recommendations-schedule-button" type="button" data-dashboard-notice="Penjadwalan belanja belum tersedia pada MVP v1.">
-                    <span aria-hidden="true">▦</span> Atur Jadwal Belanja
-                </button>
-            </section>
+                    <button class="user-recommendations-schedule-button" type="button" data-dashboard-notice="Penjadwalan belanja belum tersedia pada MVP v1.">
+                        <span aria-hidden="true">▦</span> Atur Jadwal Belanja
+                    </button>
+                </section>
+            @endif
         </div>
     </main>
 @endsection

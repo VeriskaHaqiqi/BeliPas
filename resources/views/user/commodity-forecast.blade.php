@@ -4,14 +4,21 @@
 
 @section('content')
     @php
-        $forecastRows = array_slice($commodity['forecast'], 1);
-        $currentValue = (int) str_replace('.', '', $commodity['price']);
-        $allValues = array_merge([$currentValue], array_column($forecastRows, 'value'));
-        $lowestPrice = count($forecastRows) ? min($allValues) : null;
+        $forecastRows = array_slice($commodity['forecast'] ?? [], 1);
+        $currentValue = (float) ($commodity['price_value'] ?? str_replace('.', '', $commodity['price'] ?? '0'));
+        $allValues = $currentValue > 0
+            ? array_merge([$currentValue], array_column($forecastRows, 'value'))
+            : array_column($forecastRows, 'value');
+        $lowestPrice = count($forecastRows) && count($allValues) ? min($allValues) : null;
         $peakPrice = count($forecastRows) ? max(array_column($forecastRows, 'value')) : null;
         $peakRow = $peakPrice ? collect($forecastRows)->firstWhere('value', $peakPrice) : null;
         $hasForecast = count($forecastRows) > 0;
         $horizon = request()->integer('horizon') === 3 ? 3 : 7;
+        $statusLabel = ($commodity['is_mock'] ?? false)
+            ? 'DATA SIMULASI'
+            : (($commodity['data_source'] ?? 'demo') === 'database'
+                ? ($hasForecast ? 'DATA AKTUAL' : 'BELUM TERSEDIA')
+                : 'DATA DEMO');
     @endphp
 
     <main class="user-dashboard-main user-forecast-main" data-forecast-interaction data-initial-horizon="{{ $horizon }}">
@@ -49,7 +56,7 @@
                     <div>
                         <p class="user-forecast-summary-label">Harga terendah (<span data-horizon-label>{{ $horizon }} hari</span>)</p>
                         <p class="user-forecast-summary-value" data-horizon-stat="lowest">{{ $lowestPrice ? 'Rp'.number_format($lowestPrice, 0, ',', '.') : 'Belum tersedia' }}@if ($lowestPrice)<small>/{{ $commodity['unit'] }}</small>@endif</p>
-                        <p class="user-forecast-summary-note">Hari ini · Rekomendasi: {{ $commodity['signal'] }}</p>
+                        <p class="user-forecast-summary-note">Hari ini · Rekomendasi: {{ $commodity['signal'] ?? 'Belum tersedia' }}</p>
                     </div>
                     <span class="user-forecast-summary-icon is-low" aria-hidden="true">⌁</span>
                 </article>
@@ -57,15 +64,15 @@
                     <div>
                         <p class="user-forecast-summary-label">Puncak proyeksi</p>
                         <p class="user-forecast-summary-value" data-horizon-stat="peak">{{ $peakPrice ? 'Rp'.number_format($peakPrice, 0, ',', '.') : 'Belum tersedia' }}@if ($peakPrice)<small>/{{ $commodity['unit'] }}</small>@endif</p>
-                <p class="user-forecast-summary-note is-peak" data-horizon-peak-note>{{ $peakRow ? '+'.$peakRow['change_percent'].' diperkirakan pada '.$peakRow['weekday'].', '.$peakRow['date'] : 'Belum ada forecast demo untuk komoditas ini.' }}</p>
+                <p class="user-forecast-summary-note is-peak" data-horizon-peak-note>{{ $peakRow ? $peakRow['change_percent'].' diperkirakan pada '.$peakRow['weekday'].', '.$peakRow['date'] : 'Belum ada forecast untuk komoditas ini.' }}</p>
                     </div>
                     <span class="user-forecast-summary-icon is-peak" aria-hidden="true">↗</span>
                 </article>
                 <article class="user-forecast-summary-card">
                     <div>
                         <p class="user-forecast-summary-label">Status data</p>
-                        <p class="user-forecast-summary-value is-demo">DATA DEMO</p>
-                        <p class="user-forecast-summary-note">{{ $hasForecast ? 'Bukan keluaran XGBoost produksi.' : 'Forecast belum tersedia untuk komoditas ini.' }}</p>
+                        <p class="user-forecast-summary-value is-demo">{{ $statusLabel }}</p>
+                        <p class="user-forecast-summary-note">{{ $hasForecast ? (($commodity['is_mock'] ?? false) ? 'Data simulasi (bukan keluaran XGBoost produksi).' : 'Prakiraan 1–7 hari tersedia.') : 'Forecast belum tersedia untuk komoditas ini.' }}</p>
                     </div>
                     <span class="user-forecast-summary-icon is-status" aria-hidden="true">i</span>
                 </article>
@@ -76,9 +83,9 @@
                     <div class="flex min-w-0 flex-wrap items-center gap-2.5">
                         <span class="size-2 shrink-0 rounded-full bg-user-dashboard-buy-dot" aria-hidden="true"></span>
                         <h2 id="forecast-chart-heading" class="font-user-display text-base font-bold text-user-dashboard-text">{{ $commodity['name'] }}</h2>
-                        <span class="text-xs text-user-dashboard-secondary">· Hari ini: <strong class="text-user-dashboard-brand">Rp{{ $commodity['price'] }}/{{ $commodity['unit'] }}</strong></span>
+                        <span class="text-xs text-user-dashboard-secondary">· Hari ini: <strong class="text-user-dashboard-brand">{{ $commodity['price'] !== null ? 'Rp'.$commodity['price'].'/'.$commodity['unit'] : 'Belum tersedia' }}</strong></span>
                         <x-user.signal-badge :signal="$commodity['signal']" />
-                        <span class="rounded-full bg-user-dashboard-surface px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">DATA DEMO</span>
+                        <span class="rounded-full bg-user-dashboard-surface px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-user-dashboard-brand">{{ $statusLabel }}</span>
                     </div>
                     <a class="user-forecast-detail-link" href="{{ route('user.commodities.show', ['code' => $commodity['id']]) }}">Lihat detail komoditas <span aria-hidden="true">→</span></a>
                 </div>
@@ -120,7 +127,7 @@
                                     <tr data-forecast-row data-horizon-day="{{ $index + 1 }}" data-forecast-price="{{ $forecast['value'] }}" data-forecast-percent="{{ $forecast['change_percent'] }}" data-forecast-date="{{ $forecast['date'] }}" data-forecast-weekday="{{ $forecast['weekday'] }}" @if ($forecast['value'] === $peakPrice) class="is-peak" @endif>
                                         <td><strong>{{ $forecast['date'] }}</strong><span class="ml-2 text-[10px] text-user-dashboard-secondary">({{ $forecast['weekday'] }})</span>@if ($forecast['value'] === $peakPrice) <span class="user-forecast-peak-badge">Puncak</span>@endif</td>
                                         <td><strong class="{{ $forecast['value'] === $peakPrice ? 'text-user-dashboard-buy-dot' : 'text-user-dashboard-text' }}">Rp{{ number_format($forecast['value'], 0, ',', '.') }}</strong><span class="ml-1 text-[10px] text-user-dashboard-secondary">/{{ $commodity['unit'] }}</span></td>
-                                        <td class="font-semibold text-user-dashboard-buy-dot">+Rp{{ number_format($forecast['change'], 0, ',', '.') }} (+{{ $forecast['change_percent'] }})</td>
+                                        <td class="font-semibold {{ $forecast['change'] >= 0 ? 'text-user-dashboard-buy-dot' : 'text-user-dashboard-brand-light' }}">{{ $forecast['change'] >= 0 ? '+' : '-' }}Rp{{ number_format(abs($forecast['change']), 0, ',', '.') }} ({{ $forecast['change_percent'] }})</td>
                                     </tr>
                                 @endforeach
                             </tbody>

@@ -30,7 +30,14 @@
 @endphp
 
 <div class="user-detail-chart-wrap relative mt-5 rounded-xl bg-[#fbfdfc] p-2 sm:p-4" data-price-chart data-chart-unit="{{ $commodity['unit'] }}">
-    <p class="mb-2 text-[11px] font-medium text-user-dashboard-secondary">Harga historis dan proyeksi contoh · Rupiah per {{ $commodity['unit'] }}</p>
+    @php
+        $chartLabel = ($commodity['is_mock'] ?? false)
+            ? 'Harga historis dan prediksi simulasi (DATA SIMULASI)'
+            : (($commodity['data_source'] ?? 'demo') === 'database'
+                ? 'Harga historis dan prakiraan 1–7 hari'
+                : 'Harga historis dan proyeksi contoh (DATA DEMO)');
+    @endphp
+    <p class="mb-2 text-[11px] font-medium text-user-dashboard-secondary">{{ $chartLabel }} · Rupiah per {{ $commodity['unit'] }}</p>
     <div class="user-detail-chart-scroll">
         <svg class="user-detail-chart" viewBox="0 0 1000 340" role="img" aria-labelledby="price-chart-title price-chart-desc" preserveAspectRatio="none">
             <title id="price-chart-title">Grafik harga demo {{ $commodity['name'] }}</title>
