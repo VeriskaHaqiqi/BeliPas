@@ -38,8 +38,11 @@ Route::middleware(['auth', 'active', 'role:user'])->group(function () {
     Route::get('/komoditas/{code}/prakiraan', CommodityForecastController::class)->name('user.commodities.forecast');
     Route::get('/rekomendasi', RecommendationCenterController::class)->name('user.recommendations.index');
     Route::get('/pengaturan', SettingsController::class)->name('user.settings.index');
+    Route::put('/pengaturan', [SettingsController::class, 'update'])->name('user.settings.update');
     Route::put('/pengaturan/pantauan', [WatchlistController::class, 'update'])->name('user.settings.watchlist.update');
     Route::get('/profil', ProfileController::class)->name('user.profile.show');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('user.profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('user.profile.password.update');
     Route::get('/bantuan/prediksi/{code?}', PredictionExplanationController::class)->name('user.prediction.explanation');
 });
 

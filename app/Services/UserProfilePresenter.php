@@ -26,7 +26,8 @@ class UserProfilePresenter
         }
 
         $businessName = trim((string) ($user->getAttribute('business_name') ?? '')) ?: $user->name;
-        $contact = trim((string) ($user->getAttribute('phone') ?? '')) ?: $user->email;
+        $phone = trim((string) ($user->getAttribute('phone') ?? ''));
+        $contact = $phone !== '' ? $phone : $user->email;
 
         return [
             'owner_name' => $user->name,
@@ -34,6 +35,7 @@ class UserProfilePresenter
             'business_type' => $user->isAdmin() ? 'Administrator' : 'Usaha Kuliner UMKM',
             'contact' => $contact,
             'email' => $user->email,
+            'phone' => $phone,
             'registered_at_label' => $user->created_at?->translatedFormat('d M Y') ?? '-',
             'avatar_initials' => self::initials($businessName),
             'is_authenticated' => true,

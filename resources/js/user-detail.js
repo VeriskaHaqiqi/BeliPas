@@ -53,8 +53,12 @@ document.querySelectorAll('[data-forecast-interaction]').forEach((page) => {
             .map((row) => Number(row.dataset.forecastPrice))
             .filter(Number.isFinite);
         const allPrices = [currentPrice, ...visiblePrices].filter((value) => value > 0);
-        if (allPrices.length && lowestValue) lowestValue.textContent = `Rp${formatDemoPrice(Math.min(...allPrices))}`;
-        if (visiblePrices.length && peakValue) peakValue.textContent = `Rp${formatDemoPrice(Math.max(...visiblePrices))}`;
+        if (allPrices.length && lowestValue) {
+            lowestValue.innerHTML = `Rp${formatDemoPrice(Math.min(...allPrices))}${chart?.dataset.chartUnit ? `<small>/${chart.dataset.chartUnit}</small>` : ''}`;
+        }
+        if (visiblePrices.length && peakValue) {
+            peakValue.innerHTML = `Rp${formatDemoPrice(Math.max(...visiblePrices))}${chart?.dataset.chartUnit ? `<small>/${chart.dataset.chartUnit}</small>` : ''}`;
+        }
         const visibleRows = rows.filter((row) => !row.hidden);
         const peakRow = visibleRows.reduce((peak, row) => {
             if (!peak || Number(row.dataset.forecastPrice) > Number(peak.dataset.forecastPrice)) return row;
@@ -64,7 +68,9 @@ document.querySelectorAll('[data-forecast-interaction]').forEach((page) => {
         const peakNote = page.querySelector('[data-horizon-peak-note]');
         if (horizonLabel) horizonLabel.textContent = `${horizon} hari`;
         if (peakRow && peakNote) {
-            peakNote.textContent = `+${peakRow.dataset.forecastPercent} diperkirakan pada ${peakRow.dataset.forecastWeekday}, ${peakRow.dataset.forecastDate}`;
+            const rawPct = String(peakRow.dataset.forecastPercent ?? '');
+            const signedPct = rawPct.startsWith('-') || rawPct.startsWith('+') ? rawPct : `+${rawPct}`;
+            peakNote.textContent = `${signedPct} diperkirakan pada ${peakRow.dataset.forecastWeekday}, ${peakRow.dataset.forecastDate}`;
         }
         if (tooltip) tooltip.hidden = true;
     };
@@ -77,7 +83,8 @@ document.querySelectorAll('[data-forecast-interaction]').forEach((page) => {
         const x = pointBounds.left - chartBounds.left + pointBounds.width / 2;
         const y = pointBounds.top - chartBounds.top;
         const isForecast = point.hasAttribute('data-forecast-point');
-        tooltip.textContent = `${point.dataset.chartLabel} · Rp${point.dataset.chartValue}/${chart.dataset.chartUnit} · ${isForecast ? 'Proyeksi' : 'Historis'} · DATA DEMO`;
+        const sourceLabel = chart.dataset.chartSourceLabel || 'DATA SIMULASI';
+        tooltip.textContent = `${point.dataset.chartLabel} · Rp${point.dataset.chartValue}/${chart.dataset.chartUnit} · ${isForecast ? 'Proyeksi' : 'Historis'} · ${sourceLabel}`;
         tooltip.style.left = `${Math.max(8, Math.min(x - 50, chartBounds.width - 220))}px`;
         tooltip.style.top = `${Math.max(88, y - 62)}px`;
         tooltip.hidden = false;

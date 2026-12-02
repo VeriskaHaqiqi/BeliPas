@@ -197,4 +197,32 @@ class ForecastAndRecommendationIntegrationTest extends TestCase
             ->assertSee('DATA UJI LOKAL')
             ->assertDontSee('DATA AKTUAL');
     }
+
+    public function test_demo_fallback_provides_consistent_charts_and_recommendations_for_all_commodities(): void
+    {
+        // Remove live commodities to trigger UserDashboardDemoData simulation fallback
+        PriceRecord::query()->delete();
+        Commodity::query()->delete();
+
+        $this->actingAs($this->user)
+            ->get('/komoditas/bawang-merah-brebes')
+            ->assertStatus(200)
+            ->assertSee('MONITOR')
+            ->assertSee('DATA SIMULASI')
+            ->assertDontSee('Grafik belum tersedia')
+            ->assertDontSee('Proyeksi belum tersedia');
+
+        $this->actingAs($this->user)
+            ->get('/komoditas/bawang-merah-brebes/prakiraan?horizon=3')
+            ->assertStatus(200)
+            ->assertSee('MONITOR')
+            ->assertSee('3 hari');
+
+        $this->actingAs($this->user)
+            ->get('/rekomendasi')
+            ->assertStatus(200)
+            ->assertSee('Bawang Merah Brebes')
+            ->assertSee('MONITOR')
+            ->assertDontSee('Forecast harga 1–7 hari belum tersedia');
+    }
 }

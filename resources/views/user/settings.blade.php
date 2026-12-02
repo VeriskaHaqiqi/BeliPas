@@ -7,6 +7,9 @@
         class="user-dashboard-main user-settings-main"
         data-user-settings
         data-initial-tracked='@json($initialTrackedIds)'
+        data-initial-horizon="{{ $forecastHorizon }}"
+        data-settings-endpoint="{{ route('user.settings.update') }}"
+        data-settings-csrf="{{ csrf_token() }}"
         @if ($watchlistPersisted ?? false)
             data-watchlist-endpoint="{{ route('user.settings.watchlist.update') }}"
             data-watchlist-csrf="{{ csrf_token() }}"
@@ -29,17 +32,19 @@
                 </div>
             </section>
 
-            @if (! ($watchlistPersisted ?? false))
+            @if (! ($watchlistPersisted ?? false) || ! ($horizonPersisted ?? false))
                 <div class="user-settings-notice" role="status" aria-live="polite">
                     <span class="user-settings-notice-icon"><img class="settings-asset" src="{{ asset('images/settings-status-info.svg') }}" alt="" aria-hidden="true"></span>
                     <div>
-                        <strong>Penyimpanan preferensi belum tersedia</strong>
-                        <p>Tabel komoditas pantauan belum tersedia pada database aktif. Perubahan hanya berlaku sementara.</p>
+                        <strong>Penyimpanan preferensi belum tersedia sepenuhnya</strong>
+                        <p>@if (! ($horizonPersisted ?? false)) Kolom jangka waktu belum diterapkan; @endif @if (! ($watchlistPersisted ?? false)) tabel komoditas pantauan belum tersedia pada database aktif; @endif perubahan terkait hanya berlaku sementara.</p>
                     </div>
                 </div>
             @endif
 
-            <form class="user-settings-form" data-settings-form aria-label="Pengaturan preferensi demo">
+            @if (session('status')) <p class="user-settings-live-message" role="status">{{ session('status') }}</p> @endif
+            @if ($errors->any()) <p class="user-settings-live-message" role="alert">{{ $errors->first() }}</p> @endif
+            <form class="user-settings-form" data-settings-form aria-label="Pengaturan preferensi">
                 <section class="user-settings-section user-settings-tracked" aria-labelledby="tracked-heading">
                     <div class="user-settings-section-heading">
                         <span class="user-settings-heading-icon"><img class="settings-asset" src="{{ asset('images/settings-section-commodities.svg') }}" alt="" aria-hidden="true"></span>
@@ -76,7 +81,7 @@
                     <div class="user-settings-section-heading">
                         <span class="user-settings-heading-icon"><img class="settings-asset" src="{{ asset('images/settings-sliders.svg') }}" alt="" aria-hidden="true"></span>
                         <h2 id="sensitivity-heading">Sensitivitas Rekomendasi</h2>
-                        <span class="user-settings-preview-label">Preview</span>
+                        <span class="user-settings-preview-label">Aktif</span>
                     </div>
                     <p class="user-settings-section-description">Kontrol ini hanya menampilkan rancangan Figma. Aturan MVP tetap memakai threshold ±5% dan rerata forecast hari ke-1 sampai ke-7.</p>
 
@@ -105,14 +110,15 @@
                         <h2 id="horizon-heading">Jangka Waktu Perkiraan Utama</h2>
                         <span class="user-settings-preview-label">Preview</span>
                     </div>
-                    <p class="user-settings-section-description">Rancangan pilihan horizon bawaan untuk ringkasan kebutuhan belanja.</p>
+                    <p class="user-settings-section-description">Horizon pilihan awal untuk grafik detail komoditas dan prakiraan harga.</p>
                     <div class="user-settings-horizon-control">
-                        <select disabled aria-label="Pilihan horizon preview" aria-describedby="horizon-preview-note">
-                            <option>3 Hari (Preview desain)</option>
+                        <select name="forecast_horizon" data-forecast-horizon aria-label="Jangka waktu perkiraan utama" aria-describedby="horizon-preview-note">
+                            <option value="3" @selected($forecastHorizon === 3)>3 Hari</option>
+                            <option value="7" @selected($forecastHorizon === 7)>7 Hari</option>
                         </select>
                         <img class="settings-asset" src="{{ asset('images/settings-chevron.svg') }}" alt="" aria-hidden="true">
                     </div>
-                    <p id="horizon-preview-note" class="user-settings-helper"><img class="settings-asset" src="{{ asset('images/settings-info-small.svg') }}" alt="" aria-hidden="true">Kontrol horizon belum aktif. Formula rekomendasi tetap menghitung forecast lengkap hari ke-1 sampai ke-7.</p>
+                    <p id="horizon-preview-note" class="user-settings-helper"><img class="settings-asset" src="{{ asset('images/settings-info-small.svg') }}" alt="" aria-hidden="true">Horizon mengatur tampilan saja. Formula rekomendasi tetap menghitung forecast lengkap hari ke-1 sampai ke-7.</p>
                 </section>
 
                 <section class="user-settings-section user-settings-preview-section" aria-labelledby="reminders-heading">
@@ -147,8 +153,8 @@
                 </section>
 
                 <div class="user-settings-actions">
-                    <button class="user-settings-reset-button" type="button" data-reset-tracked>Batalkan / Reset ke Standar</button>
-                    <button class="user-settings-save-button" type="button" data-preview-save>
+                    <button class="user-settings-reset-button" type="button" data-reset-tracked>Batalkan Perubahan</button>
+                    <button class="user-settings-save-button" type="submit" data-preview-save>
                         <img class="settings-asset" src="{{ asset('images/settings-save.svg') }}" alt="" aria-hidden="true">
                         <span>Simpan Pengaturan</span>
                     </button>

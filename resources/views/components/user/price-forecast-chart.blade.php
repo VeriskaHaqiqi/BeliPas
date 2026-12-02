@@ -29,14 +29,19 @@
         : '';
 @endphp
 
-<div class="user-detail-chart-wrap relative mt-5 rounded-xl bg-[#fbfdfc] p-2 sm:p-4" data-price-chart data-chart-unit="{{ $commodity['unit'] }}">
-    @php
-        $chartLabel = ($commodity['is_mock'] ?? false)
-            ? (($commodity['is_historical_replay'] ?? false) ? 'Harga tercatat dan prediksi REPLAY HISTORIS' : 'Harga historis dan prediksi simulasi (DATA SIMULASI)')
-            : (($commodity['data_source'] ?? 'demo') === 'database'
-                ? 'Harga historis dan prakiraan 1–7 hari'
-                : 'Harga historis dan proyeksi contoh (DATA DEMO)');
-    @endphp
+@php
+    $chartSourceLabel = ($commodity['is_mock'] ?? false)
+        ? (($commodity['is_historical_replay'] ?? false) ? 'REPLAY HISTORIS' : 'DATA SIMULASI')
+        : (($commodity['is_test_data'] ?? false)
+            ? 'DATA UJI LOKAL'
+            : (($commodity['data_source'] ?? 'demo') === 'database' ? 'DATA AKTUAL' : 'DATA SIMULASI'));
+    $chartLabel = ($commodity['is_mock'] ?? false)
+        ? (($commodity['is_historical_replay'] ?? false) ? 'Harga tercatat dan prediksi REPLAY HISTORIS' : 'Harga historis dan prediksi simulasi (DATA SIMULASI)')
+        : (($commodity['data_source'] ?? 'demo') === 'database'
+            ? 'Harga historis dan prakiraan 1–7 hari'
+            : 'Harga historis dan proyeksi simulasi (DATA SIMULASI)');
+@endphp
+<div class="user-detail-chart-wrap relative mt-5 rounded-xl bg-[#fbfdfc] p-2 sm:p-4" data-price-chart data-chart-unit="{{ $commodity['unit'] }}" data-chart-source-label="{{ $chartSourceLabel }}">
     <p class="mb-2 text-[11px] font-medium text-user-dashboard-secondary">{{ $chartLabel }} · Rupiah per {{ $commodity['unit'] }}</p>
     <div class="user-detail-chart-scroll">
         <svg class="user-detail-chart" viewBox="0 0 1000 340" role="img" aria-labelledby="price-chart-title price-chart-desc" preserveAspectRatio="none">

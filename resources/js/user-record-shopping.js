@@ -185,7 +185,7 @@ form?.addEventListener('submit', (e) => {
     // Tampilkan toast preview melalui mekanisme yang sudah ada di dashboard
     const toast = document.querySelector('[data-dashboard-toast]');
     if (toast) {
-        toast.textContent = `Preview: catatan ${name} Rp${formatThousands(String(Math.round(price)))}/${unit} × ${qty} ${unit} tercatat (belum disimpan ke server).`;
+        toast.textContent = `Pratinjau catatan ${name}: Rp${formatThousands(String(Math.round(price)))}/${unit} × ${qty} ${unit}. Tidak disimpan dan belum masuk ke riwayat belanja.`;
         toast.hidden = false;
         clearTimeout(toast._toastTimer);
         toast._toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);

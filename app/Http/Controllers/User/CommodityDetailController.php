@@ -21,6 +21,7 @@ final class CommodityDetailController extends Controller
             'commodity' => $commodity,
             'activeNav' => 'commodities',
             'detailCode' => $code,
+            'forecastHorizon' => in_array((int) $request->user()->forecast_horizon, [3, 7], true) ? (int) $request->user()->forecast_horizon : 3,
             'relatedCommodities' => UserMarketDataService::related($code),
         ]);
     }

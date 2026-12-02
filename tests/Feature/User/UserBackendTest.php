@@ -25,6 +25,7 @@ class UserBackendTest extends TestCase
                 'database/migrations/2026_11_28_042955_create_markets_table.php',
                 'database/migrations/2026_11_28_042956_create_data_imports_table.php',
                 'database/migrations/2026_11_28_100001_create_user_watchlists_table.php',
+                'database/migrations/2026_12_02_033446_add_forecast_horizon_to_users_table.php',
             ],
         ]);
 
@@ -41,6 +42,46 @@ class UserBackendTest extends TestCase
             $table->timestamps();
             $table->unique(['commodity_id', 'market_id', 'price_date'], 'price_records_unique_daily_price');
         });
+    }
+
+    public function test_user_forecast_horizon_is_validated_persisted_and_used_as_chart_default(): void
+    {
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+        $other = User::factory()->create(['role' => 'user', 'is_active' => true]);
+        Commodity::create(['code' => 'CABAI_RAWIT', 'name' => 'Cabai Rawit Merah', 'unit' => 'kg', 'is_active' => true]);
+
+        $this->actingAs($user)->putJson('/pengaturan', ['forecast_horizon' => 7])
+            ->assertOk()->assertJsonPath('forecast_horizon', 7);
+        $this->assertSame(7, $user->fresh()->forecast_horizon);
+        $this->assertSame(3, $other->fresh()->forecast_horizon);
+
+        $this->actingAs($user)->get('/komoditas/CABAI_RAWIT')
+            ->assertOk()->assertSee('data-initial-horizon="7"', false);
+        $this->actingAs($user)->get('/komoditas/CABAI_RAWIT/prakiraan')
+            ->assertOk()->assertSee('data-initial-horizon="7"', false);
+        $this->actingAs($user)->get('/komoditas/CABAI_RAWIT/prakiraan?horizon=3')
+            ->assertOk()->assertSee('data-initial-horizon="3"', false);
+        $this->actingAs($user)->get('/pengaturan')
+            ->assertOk()->assertSee('<option value="7" selected', false);
+
+        $this->actingAs($user)->putJson('/pengaturan', ['forecast_horizon' => 3])
+            ->assertOk()->assertJsonPath('forecast_horizon', 3);
+        $this->assertSame(3, $user->fresh()->forecast_horizon);
+
+        $this->actingAs($user)->putJson('/pengaturan', ['forecast_horizon' => 5])
+            ->assertUnprocessable();
+        $this->assertSame(3, $user->fresh()->forecast_horizon);
+    }
+
+    public function test_admin_cannot_update_user_forecast_settings_or_escalate_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($admin)->putJson('/pengaturan', ['forecast_horizon' => 7])
+            ->assertForbidden();
+        $this->actingAs($admin)->putJson('/profil', ['owner_name' => 'Admin', 'business_name' => 'Usaha', 'email' => $admin->email, 'phone' => '', 'role' => 'user', 'is_active' => false])
+            ->assertForbidden();
+        $this->assertSame('admin', $admin->fresh()->role);
+        $this->assertTrue($admin->fresh()->is_active);
     }
 
     public function test_dashboard_and_profile_render_authenticated_user_identity_without_dummy_name(): void
@@ -189,5 +230,98 @@ class UserBackendTest extends TestCase
             ->get('/profil')
             ->assertStatus(200)
             ->assertSee('Telur Ayam Ras');
+    }
+
+    public function test_authenticated_user_can_update_profile_with_validation_and_cannot_escalate_role(): void
+    {
+        $otherUser = User::factory()->create(['email' => 'taken@belipas.test']);
+        $user = User::factory()->create([
+            'name' => 'Pemilik Lama',
+            'business_name' => 'Warung Lama',
+            'email' => 'lama@belipas.test',
+            'phone' => null,
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        // Invalid email and phone rejected
+        $this->actingAs($user)
+            ->putJson('/profil', [
+                'business_name' => 'Warung Baru',
+                'owner_name' => 'Pemilik Baru',
+                'email' => 'bukan-email',
+                'phone' => '123',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email', 'phone']);
+
+        // Duplicate email rejected
+        $this->actingAs($user)
+            ->putJson('/profil', [
+                'business_name' => 'Warung Baru',
+                'owner_name' => 'Pemilik Baru',
+                'email' => $otherUser->email,
+                'phone' => '081234567890',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('email');
+
+        // Valid update succeeds and ignores any role / is_active escalation fields
+        $this->actingAs($user)
+            ->putJson('/profil', [
+                'business_name' => 'Warung Maju',
+                'owner_name' => 'Siti Maju',
+                'email' => 'maju@belipas.test',
+                'phone' => '081234567890',
+                'role' => 'admin',
+                'is_active' => false,
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('profile.business_name', 'Warung Maju')
+            ->assertJsonPath('profile.owner_name', 'Siti Maju');
+
+        $user->refresh();
+        $this->assertSame('Warung Maju', $user->business_name);
+        $this->assertSame('Siti Maju', $user->name);
+        $this->assertSame('maju@belipas.test', $user->email);
+        $this->assertSame('081234567890', $user->phone);
+        $this->assertSame('user', $user->role);
+        $this->assertTrue($user->is_active);
+    }
+
+    public function test_authenticated_user_can_update_password_after_verifying_current_password(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'pass@belipas.test',
+            'password' => 'OldPass123',
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        // Wrong current password rejected
+        $this->actingAs($user)
+            ->putJson('/profil/password', [
+                'current_password' => 'WrongPass123',
+                'new_password' => 'NewPass123',
+                'new_password_confirmation' => 'NewPass123',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('current_password');
+
+        // Valid current password updates password hash
+        $this->actingAs($user)
+            ->putJson('/profil/password', [
+                'current_password' => 'OldPass123',
+                'new_password' => 'NewPass123',
+                'new_password_confirmation' => 'NewPass123',
+            ])
+            ->assertStatus(200);
+
+        $this->post('/logout');
+        $this->post('/login', [
+            'identity' => 'pass@belipas.test',
+            'password' => 'NewPass123',
+        ])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
     }
 }

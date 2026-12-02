@@ -13,7 +13,8 @@
         $peakPrice = count($forecastRows) ? max(array_column($forecastRows, 'value')) : null;
         $peakRow = $peakPrice ? collect($forecastRows)->firstWhere('value', $peakPrice) : null;
         $hasForecast = count($forecastRows) > 0;
-        $horizon = request()->integer('horizon') === 3 ? 3 : 7;
+        $requestedHorizon = request()->integer('horizon');
+        $horizon = in_array($requestedHorizon, [3, 7], true) ? $requestedHorizon : $forecastHorizon;
         $statusLabel = ($commodity['is_mock'] ?? false)
             ? (($commodity['is_historical_replay'] ?? false) ? 'REPLAY HISTORIS' : 'DATA SIMULASI')
             : (($commodity['data_source'] ?? 'demo') === 'database'

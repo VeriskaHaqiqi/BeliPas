@@ -3,7 +3,14 @@
 @section('title', 'Profil Saya')
 
 @section('content')
-    <main class="user-dashboard-main user-profile-main" data-user-profile data-profile-initial='@json($profile)'>
+    <main
+        class="user-dashboard-main user-profile-main"
+        data-user-profile
+        data-profile-initial='@json($profile)'
+        data-profile-endpoint="{{ route('user.profile.update') }}"
+        data-password-endpoint="{{ route('user.profile.password.update') }}"
+        data-profile-csrf="{{ csrf_token() }}"
+    >
         <div class="user-profile-container">
             <section class="user-profile-page-heading" aria-labelledby="profile-page-title">
                 <div class="user-profile-heading-copy">
@@ -72,21 +79,28 @@
                     </dl>
 
                     <div class="user-profile-editor" id="profile-editor" data-profile-editor hidden>
-                        <div class="user-profile-edit-field">
-                            <label for="profile-business-name">Nama Usaha</label>
-                            <input id="profile-business-name" name="business_name" value="{{ $profile['business_name'] }}" required maxlength="80" autocomplete="organization" data-profile-field="business_name" aria-describedby="profile-business-error">
-                            <span class="user-profile-field-error" id="profile-business-error" data-profile-error="business_name" hidden></span>
+                        <div class="user-profile-editor-row">
+                            <div class="user-profile-edit-field">
+                                <label for="profile-business-name">Nama Usaha</label>
+                                <input id="profile-business-name" name="business_name" value="{{ $profile['business_name'] }}" required maxlength="120" autocomplete="organization" data-profile-field="business_name" aria-describedby="profile-business-error">
+                                <span class="user-profile-field-error" id="profile-business-error" data-profile-error="business_name" hidden></span>
+                            </div>
+                            <div class="user-profile-edit-field">
+                                <label for="profile-owner-name">Nama Pemilik</label>
+                                <input id="profile-owner-name" name="owner_name" value="{{ $profile['owner_name'] }}" required maxlength="120" autocomplete="name" data-profile-field="owner_name" aria-describedby="profile-owner-error">
+                                <span class="user-profile-field-error" id="profile-owner-error" data-profile-error="owner_name" hidden></span>
+                            </div>
                         </div>
                         <div class="user-profile-editor-row">
                             <div class="user-profile-edit-field">
-                                <label for="profile-owner-name">Nama Pemilik</label>
-                                <input id="profile-owner-name" name="owner_name" value="{{ $profile['owner_name'] }}" required maxlength="80" autocomplete="name" data-profile-field="owner_name" aria-describedby="profile-owner-error">
-                                <span class="user-profile-field-error" id="profile-owner-error" data-profile-error="owner_name" hidden></span>
+                                <label for="profile-email">Email</label>
+                                <input id="profile-email" name="email" type="email" value="{{ $profile['email'] ?? $profile['contact'] }}" required maxlength="255" autocomplete="email" data-profile-field="email" aria-describedby="profile-email-error">
+                                <span class="user-profile-field-error" id="profile-email-error" data-profile-error="email" hidden>Masukkan alamat email yang valid.</span>
                             </div>
                             <div class="user-profile-edit-field">
-                                <label for="profile-contact">Email atau Nomor HP</label>
-                                <input id="profile-contact" name="contact" type="text" value="{{ $profile['contact'] }}" required maxlength="120" autocomplete="email" data-profile-field="contact" aria-describedby="profile-contact-error">
-                                <span class="user-profile-field-error" id="profile-contact-error" data-profile-error="contact" hidden>Masukkan email atau nomor HP yang valid.</span>
+                                <label for="profile-phone">Nomor HP (Opsional)</label>
+                                <input id="profile-phone" name="phone" type="text" value="{{ $profile['phone'] ?? '' }}" maxlength="30" placeholder="contoh: 081234567890" autocomplete="tel" data-profile-field="phone" aria-describedby="profile-phone-error">
+                                <span class="user-profile-field-error" id="profile-phone-error" data-profile-error="phone" hidden>Masukkan nomor HP yang valid (8–15 digit).</span>
                             </div>
                         </div>
                         <div class="user-profile-editor-actions">
@@ -163,7 +177,7 @@
                         <img class="user-profile-asset" src="{{ asset('images/profile-security-tip.svg') }}" alt="" aria-hidden="true">
                         <div>
                             <strong>Perlindungan Akun Warung</strong>
-                            <p>Form perubahan password belum terhubung ke autentikasi. Password tidak dikirim atau disimpan dari pratinjau ini.</p>
+                            <p>Perubahan password memverifikasi password lama Anda dan disimpan dalam bentuk hash terenkripsi.</p>
                         </div>
                     </aside>
                 </section>

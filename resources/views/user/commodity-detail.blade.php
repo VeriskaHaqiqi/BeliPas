@@ -18,7 +18,7 @@
         $relatedMarkets = collect($relatedCommodities)->take(3);
     @endphp
 
-    <main class="user-dashboard-main user-detail-main" data-forecast-interaction data-initial-horizon="3">
+    <main class="user-dashboard-main user-detail-main" data-forecast-interaction data-initial-horizon="{{ $forecastHorizon }}">
         <div class="user-detail-container mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-8 py-7">
             <div class="flex flex-wrap items-center justify-between gap-3 text-xs leading-4 text-user-dashboard-secondary">
                 <div class="flex flex-wrap items-center gap-2">

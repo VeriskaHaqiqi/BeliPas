@@ -60,20 +60,17 @@ if (profileRoot) {
         });
     });
 
-    profileForm?.addEventListener('submit', (event) => {
+    profileForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         let valid = true;
 
         profileFields.forEach((field) => {
             let isValid = field.checkValidity();
-            if (field.dataset.profileField === 'contact' && field.value.trim()) {
-                const contact = field.value.trim();
-                const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-                const validPhone = /^\+?[0-9][0-9\s().-]*$/.test(contact)
-                    && (contact.match(/\d/g)?.length ?? 0) >= 8
-                    && (contact.match(/\d/g)?.length ?? 0) <= 15;
-                isValid = validEmail || validPhone;
-                field.setCustomValidity(isValid ? '' : 'Masukkan email atau nomor HP yang valid.');
+            if (field.dataset.profileField === 'phone' && field.value.trim()) {
+                const phone = field.value.trim();
+                const digitCount = phone.match(/\d/g)?.length ?? 0;
+                isValid = /^\+?[0-9][0-9\s().-]*$/.test(phone) && digitCount >= 8 && digitCount <= 15;
+                field.setCustomValidity(isValid ? '' : 'Masukkan nomor HP yang valid (8–15 digit).');
             }
             field.setAttribute('aria-invalid', String(!isValid));
             const error = profileRoot.querySelector(`[data-profile-error="${field.dataset.profileField}"]`);
@@ -83,19 +80,55 @@ if (profileRoot) {
 
         if (!valid) {
             profileForm.reportValidity();
-            announce(profileStatus, 'Periksa kembali nama usaha, nama pemilik, dan email atau nomor HP.');
+            announce(profileStatus, 'Periksa kembali nama usaha, nama pemilik, email, dan nomor HP.');
             return;
         }
 
+        const endpoint = profileRoot.dataset.profileEndpoint;
+        const csrf = profileRoot.dataset.profileCsrf;
+        if (!endpoint || !csrf) {
+            announce(profileStatus, 'Endpoint penyimpanan profil tidak tersedia.');
+            return;
+        }
+
+        const payload = {};
         profileFields.forEach((field) => {
-            currentProfile[field.dataset.profileField] = field.value.trim();
-        });
-        document.querySelectorAll('[data-profile-value]').forEach((value) => {
-            value.textContent = currentProfile[value.dataset.profileValue] ?? '';
+            payload[field.dataset.profileField] = field.value.trim();
         });
 
-        setProfileMode(false);
-        announce(profileStatus, 'Pratinjau profil diperbarui di halaman ini. Perubahan belum tersimpan permanen.');
+        try {
+            const response = await fetch(endpoint, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify(payload),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const firstError = data.errors ? Object.values(data.errors).flat()[0] : null;
+                announce(profileStatus, firstError ?? data.message ?? 'Gagal menyimpan perubahan profil.');
+                return;
+            }
+
+            if (data.profile) {
+                currentProfile = { ...data.profile };
+                document.querySelectorAll('[data-profile-value]').forEach((el) => {
+                    el.textContent = currentProfile[el.dataset.profileValue] ?? '';
+                });
+                const initialsEl = document.querySelector('[data-profile-initials]');
+                if (initialsEl && currentProfile.avatar_initials) {
+                    initialsEl.textContent = currentProfile.avatar_initials;
+                }
+            }
+
+            setProfileMode(false);
+            announce(profileStatus, data.message ?? 'Perubahan profil berhasil disimpan.');
+        } catch {
+            announce(profileStatus, 'Terjadi kesalahan jaringan saat menyimpan profil.');
+        }
     });
 
     const passwordForm = profileRoot.querySelector('[data-profile-password-form]');
@@ -165,7 +198,7 @@ if (profileRoot) {
         });
     });
 
-    passwordForm?.addEventListener('submit', (event) => {
+    passwordForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         passwordSubmitted = true;
         if (!validatePasswords()) {
@@ -174,8 +207,40 @@ if (profileRoot) {
             return;
         }
 
-        passwordForm.reset();
-        clearPasswordValidation();
-        announce(passwordStatus, 'Password tidak diubah. Autentikasi backend belum tersedia, sehingga data tidak dikirim atau disimpan.');
+        const endpoint = profileRoot.dataset.passwordEndpoint;
+        const csrf = profileRoot.dataset.profileCsrf;
+        if (!endpoint || !csrf) {
+            announce(passwordStatus, 'Endpoint pembaruan password tidak tersedia.');
+            return;
+        }
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    current_password: currentPassword?.value ?? '',
+                    new_password: newPassword?.value ?? '',
+                    new_password_confirmation: confirmation?.value ?? '',
+                }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const firstError = data.errors ? Object.values(data.errors).flat()[0] : null;
+                announce(passwordStatus, firstError ?? data.message ?? 'Gagal memperbarui password.');
+                return;
+            }
+
+            passwordForm.reset();
+            passwordSubmitted = false;
+            clearPasswordValidation();
+            announce(passwordStatus, data.message ?? 'Password berhasil diperbarui.');
+        } catch {
+            announce(passwordStatus, 'Terjadi kesalahan jaringan saat memperbarui password.');
+        }
     });
 }
