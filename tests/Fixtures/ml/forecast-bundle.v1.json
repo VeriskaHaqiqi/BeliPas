@@ -1,0 +1,45 @@
+{
+  "schema": "belipas.forecast-bundle.v1",
+  "mode": "live",
+  "model_version": "belipas-xgb-v3",
+  "generated_at": "2026-12-02T03:00:00+00:00",
+  "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "release_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "series": [
+    {
+      "run_key": "CABAI_UJI__JATIM_UJI-2026-12-02-belipas-xgb-v3",
+      "commodity_code": "CABAI_UJI",
+      "market_code": "JATIM_UJI",
+      "market_scope_type": "province",
+      "unit": "kg",
+      "source_name": "PIHPS Bank Indonesia",
+      "source_last_date": "2026-12-02",
+      "current_price": 100.0,
+      "model_version": "belipas-xgb-v3",
+      "generated_at": "2026-12-02T03:00:00+00:00",
+      "is_mock": false,
+      "is_historical_replay": false,
+      "predictions": [
+        {"horizon": 1, "forecast_date": "2026-12-03", "predicted_price": 101.0},
+        {"horizon": 2, "forecast_date": "2026-12-04", "predicted_price": 102.0},
+        {"horizon": 3, "forecast_date": "2026-12-05", "predicted_price": 103.0},
+        {"horizon": 4, "forecast_date": "2026-12-06", "predicted_price": 104.0},
+        {"horizon": 5, "forecast_date": "2026-12-07", "predicted_price": 105.0},
+        {"horizon": 6, "forecast_date": "2026-12-08", "predicted_price": 106.0},
+        {"horizon": 7, "forecast_date": "2026-12-09", "predicted_price": 107.0}
+      ],
+      "evaluation": {
+        "methods": {
+          "selected": {"mae": 1.0, "rmse": 1.2, "mape_pct": 1.0, "samples": 20},
+          "xgboost": {"mae": 1.1, "rmse": 1.3, "mape_pct": 1.1, "samples": 20},
+          "persistence": {"mae": 1.2, "rmse": 1.4, "mape_pct": 1.2, "samples": 20},
+          "moving_average": {"mae": 1.3, "rmse": 1.5, "mape_pct": 1.3, "samples": 20}
+        },
+        "test_start": "2026-07-16",
+        "test_end": "2026-11-27",
+        "selection_basis": "validation MAE only; no selection on test",
+        "samples": 20
+      }
+    }
+  ]
+}
