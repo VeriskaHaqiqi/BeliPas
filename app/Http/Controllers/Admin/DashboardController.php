@@ -7,11 +7,12 @@ use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\PriceRecord;
 use App\Models\User;
+use App\Services\Admin\MlAdminDataService;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(MlAdminDataService $mlData): View
     {
         return view('admin.dashboard', [
             'totalCommodities' => Commodity::count(),
@@ -27,6 +28,7 @@ class DashboardController extends Controller
                 ->orderByDesc('id')
                 ->limit(5)
                 ->get(),
+            'mlStatus' => $mlData->dashboard(),
         ]);
     }
 }
