@@ -56,6 +56,8 @@ class LoginController extends Controller
         $request->clearRateLimiter();
         $request->session()->regenerate();
 
+        $user->forceFill(['last_login_at' => now()])->save();
+
         return $redirectService->redirectFor($user);
     }
 }
