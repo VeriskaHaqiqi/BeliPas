@@ -139,10 +139,12 @@
             Kelola master komoditas dan wilayah acuan harga BeliPas.
         </p>
 
+        @if(auth()->user()->canManageAdmin('data'))
         <a href="{{ route('admin.commodities.create') }}"
            class="admin-button">
             + Tambah Komoditas
         </a>
+        @endif
     </div>
 
     @if(session('success'))
@@ -248,6 +250,7 @@
 
                         <td>
                             <div class="action-row">
+                                @if(auth()->user()->canManageAdmin('data'))
                                 <a class="admin-button secondary small"
                                    href="{{ route('admin.commodities.edit', $commodity) }}">
                                     Edit
@@ -263,6 +266,10 @@
                                         {{ $commodity->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
                                 </form>
+
+                                @else
+                                    Hanya baca
+                                @endif
                             </div>
                         </td>
                     </tr>

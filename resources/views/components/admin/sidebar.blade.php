@@ -30,6 +30,11 @@
         </section>
         <section class="nav-group">
             <h2 class="nav-heading">ACCOUNT</h2>
+            @foreach(['users' => ['users', 'Pengguna UMKM'], 'accounts' => ['accounts', 'Admin & Hak Akses'], 'audit' => ['audit', 'Log & Audit']] as $menu => [$permission, $label])
+                @if(auth()->user()->canManageAdmin($permission))
+                    <a class="nav-link {{ request()->routeIs('admin.'.$menu.'.*') ? 'active' : '' }}" data-nav-label="{{ $label }}" href="{{ route('admin.'.$menu.'.index') }}">{{ $label }}</a>
+                @endif
+            @endforeach
             <a href="{{ route('admin.profile.show') }}" class="nav-link {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" data-nav-label="Profil Admin" @if(request()->routeIs('admin.profile.*')) aria-current="page" @endif><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.5 3.3-5.5 7.5-5.5s6.8 2 7.5 5.5"/></svg><span>Profil Admin</span></a>
         </section>
     </nav>

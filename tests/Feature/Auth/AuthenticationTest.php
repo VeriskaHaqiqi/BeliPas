@@ -10,6 +10,26 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_login_ignores_intended_routes_for_another_role_or_external_host(): void
+    {
+        $user = User::factory()->create(['email' => 'switch-user@example.test', 'password' => 'SwitchPassword123', 'role' => 'user', 'is_active' => true]);
+        foreach (['http://localhost/admin', 'https://unrelated.example/dashboard', '//unrelated.example/dashboard', 'http://localhost/does-not-exist'] as $intended) {
+            $this->withSession(['url.intended' => $intended])->post('/login', ['identity' => $user->email, 'password' => 'SwitchPassword123'])->assertRedirect('/dashboard');
+            $this->post('/logout');
+        }
+        $this->withSession(['url.intended' => 'http://localhost/rekomendasi'])->post('/login', ['identity' => $user->email, 'password' => 'SwitchPassword123'])->assertRedirect('/rekomendasi');
+    }
+
+    public function test_admin_login_honors_subrole_permissions_for_intended_routes(): void
+    {
+        $admin = User::factory()->create(['email' => 'support-switch@example.test', 'password' => 'SwitchPassword123', 'role' => 'admin', 'admin_role' => 'support', 'is_active' => true]);
+        foreach (['http://localhost/dashboard', 'http://localhost/admin/accounts'] as $intended) {
+            $this->withSession(['url.intended' => $intended])->post('/login', ['identity' => $admin->email, 'password' => 'SwitchPassword123'])->assertRedirect('/admin');
+            $this->post('/logout');
+        }
+        $this->withSession(['url.intended' => 'http://localhost/admin/users'])->post('/login', ['identity' => $admin->email, 'password' => 'SwitchPassword123'])->assertRedirect('/admin/users');
+    }
+
     public function test_login_and_register_pages_are_accessible_to_guests(): void
     {
         $this->get('/login')->assertStatus(200);

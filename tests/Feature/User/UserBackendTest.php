@@ -26,6 +26,7 @@ class UserBackendTest extends TestCase
                 'database/migrations/2026_11_28_042956_create_data_imports_table.php',
                 'database/migrations/2026_11_28_100001_create_user_watchlists_table.php',
                 'database/migrations/2026_12_02_033446_add_forecast_horizon_to_users_table.php',
+                'database/migrations/2026_12_02_150000_add_last_login_at_to_users_table.php',
             ],
         ]);
 

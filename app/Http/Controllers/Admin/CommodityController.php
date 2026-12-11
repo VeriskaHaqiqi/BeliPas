@@ -7,6 +7,7 @@ use App\Models\Commodity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CommodityController extends Controller
@@ -16,7 +17,7 @@ class CommodityController extends Controller
         $search = trim((string) $request->query('search', ''));
         $status = $request->query('status', 'all');
 
-        if (!in_array($status, ['all', 'active', 'inactive'], true)) {
+        if (! in_array($status, ['all', 'active', 'inactive'], true)) {
             $status = 'all';
         }
 
@@ -24,8 +25,8 @@ class CommodityController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('code', 'ilike', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('code', "%{$search}%");
             });
         }
 
@@ -59,7 +60,7 @@ class CommodityController extends Controller
     public function create(): View
     {
         return view('admin.commodities.form', [
-            'commodity' => new Commodity(),
+            'commodity' => new Commodity,
         ]);
     }
 
@@ -106,6 +107,9 @@ class CommodityController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
+        if ($commodity->priceRecords()->exists() && ($commodity->code !== $validated['code'] || $commodity->unit !== $validated['unit'])) {
+            throw ValidationException::withMessages(['code' => 'Kode dan satuan komoditas yang sudah memiliki harga tidak dapat diubah. Buat referensi baru untuk seri berbeda.']);
+        }
         $commodity->update($validated);
 
         return redirect()
@@ -117,7 +121,7 @@ class CommodityController extends Controller
         Commodity $commodity
     ): RedirectResponse {
         $commodity->update([
-            'is_active' => !$commodity->is_active,
+            'is_active' => ! $commodity->is_active,
         ]);
 
         return redirect()

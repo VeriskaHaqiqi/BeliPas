@@ -3,9 +3,10 @@
 namespace App\Services\Admin;
 
 use App\Contracts\ForecastProviderInterface;
-use App\Models\PriceRecord;
 use App\Models\Commodity;
+use App\Models\DataImport;
 use App\Models\Market;
+use App\Models\PriceRecord;
 use App\Services\UserMarketDataService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,24 @@ final class MlAdminDataService
             ->orderBy('commodities.name')
             ->orderBy('markets.name')
             ->get();
+
+        try {
+            $release = app(ModelReleaseService::class)->read();
+            foreach ($release['series'] as $series) {
+                if ($pairs->contains(fn ($pair) => $pair->commodity_code === $series['commodity_code'] && $pair->market_code === $series['market_code'])) {
+                    continue;
+                }
+                $commodity = Commodity::where('code', $series['commodity_code'])->first();
+                $market = Market::where('code', $series['market_code'])->first();
+                $pairs->push((object) [
+                    'commodity_code' => $series['commodity_code'], 'commodity_name' => $commodity?->name ?? $series['commodity_code'],
+                    'market_code' => $series['market_code'], 'market_name' => $market?->name ?? $series['market_code'],
+                    'unit' => $commodity?->unit ?? $series['unit'], 'scope_type' => $market?->scope_type ?? $series['market_scope_type'],
+                ]);
+            }
+        } catch (\Throwable) {
+            // An unconfigured release must not prevent database monitoring.
+        }
 
         $rows = [];
         foreach ($pairs as $pair) {
@@ -90,11 +109,14 @@ final class MlAdminDataService
 
         return [
             'mlMode' => config('belipas.ml.mode', 'unconfigured'),
+            'bundleStatus' => app(ForecastHealthService::class)->status(),
+            'latestImport' => DataImport::latest('id')->first(),
             'batchEnvironmentReady' => config('belipas.ml.mode') === 'batch'
                 && filled(config('belipas.ml.training_path'))
                 && filled(config('belipas.ml.bundle_path'))
                 && filled(config('belipas.ml.python_binary')),
             'forecastCount' => count($available),
+            'historicalForecastCount' => count(array_filter($available, fn (array $row) => $row['is_historical_replay'])),
             'seriesCount' => count($rows),
             'modelVersions' => $versions,
             'generatedAt' => $latestGeneratedAt,
@@ -121,6 +143,7 @@ final class MlAdminDataService
             }
             if ($metrics === null) {
                 $rows[] = ['commodity' => $commodity, 'available' => false, 'metrics' => null, 'market' => null];
+
                 continue;
             }
 
@@ -150,6 +173,7 @@ final class MlAdminDataService
         }
         unset($item);
 
-        return ['available' => true, 'items' => $data['items'], 'counts' => $data['counts']];
+        return ['available' => true, 'items' => $data['items'], 'counts' => $data['counts'],
+            'is_historical_replay' => (bool) ($data['is_historical_replay'] ?? false)];
     }
 }

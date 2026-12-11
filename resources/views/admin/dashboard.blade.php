@@ -12,6 +12,10 @@
         Pantau kondisi data dan aktivitas operasional BeliPas.
     </p>
 
+    <div class="card" style="margin-bottom:20px">
+        <strong>{{ $mlStatus['bundleStatus'] }}</strong>
+        <p>Impor terakhir: {{ $mlStatus['latestImport']?->completed_at ?? 'Belum tersedia' }} · {{ $mlStatus['latestImport']?->status ?? 'Belum ada impor' }}</p>
+    </div>
     <div class="stat-grid">
         <div class="card">
             <div class="stat-label">Komoditas Aktif</div>
@@ -109,6 +113,9 @@
             @else Belum lengkap (mode: {{ $mlStatus['mlMode'] }}) @endif
         </p>
         <p><strong>Forecast tervalidasi:</strong> {{ $mlStatus['forecastCount'] }} dari {{ $mlStatus['seriesCount'] }} pasangan komoditas/pasar tercatat</p>
+        @if($mlStatus['historicalForecastCount'] > 0)
+            <p><strong>REPLAY HISTORIS:</strong> {{ $mlStatus['historicalForecastCount'] }} seri menggunakan tanggal acuan historis, bukan forecast live hari ini.</p>
+        @endif
         @if($mlStatus['forecastCount'] === 0)
             <p>Provider belum mengembalikan forecast tervalidasi. Bundle bisa belum tersedia, invalid, stale, atau tidak cocok dengan data database.</p>
         @endif
