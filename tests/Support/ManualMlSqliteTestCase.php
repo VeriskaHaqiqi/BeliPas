@@ -71,11 +71,13 @@ abstract class ManualMlSqliteTestCase extends TestCase
             $table->timestamps();
             $table->unique(['commodity_id', 'market_id', 'price_date']);
         });
+        (require database_path('migrations/2026_11_28_042956_create_data_imports_table.php'))->up();
+        (require database_path('migrations/2026_12_12_000001_add_admin_operations.php'))->up();
     }
 
     protected function tearDown(): void
     {
-        foreach (['price_records', 'markets', 'commodities', 'users'] as $table) {
+        foreach (['ml_runs', 'admin_activities', 'price_records', 'data_imports', 'markets', 'commodities', 'users'] as $table) {
             if (Schema::hasTable($table)) {
                 Schema::drop($table);
             }

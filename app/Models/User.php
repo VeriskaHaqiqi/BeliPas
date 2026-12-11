@@ -5,10 +5,10 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
@@ -54,6 +54,7 @@ class User extends Authenticatable
             'forecast_horizon' => 'integer',
         ];
     }
+
     public function dataImports(): HasMany
     {
         return $this->hasMany(DataImport::class, 'uploaded_by');
@@ -67,6 +68,20 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function canManageAdmin(string $permission): bool
+    {
+        if (! $this->isAdmin() || ! $this->isActive()) {
+            return false;
+        }
+
+        return match ($this->admin_role ?? 'super') {
+            'super' => true,
+            'data_ml' => in_array($permission, ['data', 'audit'], true),
+            'support' => in_array($permission, ['users', 'audit'], true),
+            default => false,
+        };
     }
 
     public function isUser(): bool

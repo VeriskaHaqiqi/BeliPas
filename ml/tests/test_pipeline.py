@@ -14,9 +14,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from train import features, slices, load_data
 from forecast import infer
 from batch import publish, verify_release
+from package_legacy_release import package, verify_features
 
 
 class PipelineTests(unittest.TestCase):
+    def test_legacy_packaging_rejects_a_csv_that_differs_from_the_training_input(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'run_summary.json').write_text(json.dumps({'model_version': 'belipas-xgb-v2',
+                'series': {'EGG__JATIM': {}}, 'input_sha256': '0'*64}))
+            csv = root/'observed.csv'
+            csv.write_text('changed input')
+            with self.assertRaisesRegex(ValueError, 'Input checksum'):
+                package(csv, root, root/'train.py', root/'new-release', 'province')
+            self.assertFalse((root/'new-release').exists())
+
+    def test_legacy_packaging_rejects_changed_feature_calculations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'legacy.py'
+            source = (Path(__file__).resolve().parents[1]/'train.py').read_text(encoding='utf-8')
+            path.write_text(source.replace('observed.ffill(limit=4)', 'observed.bfill(limit=4)'), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'Legacy calculation differs: features'):
+                verify_features(path)
+
     def test_targets_are_never_filled_and_future_changes_cannot_change_past_features(self):
         observed = pd.Series(np.arange(250)+100., index=pd.date_range('2025-01-01', periods=250))
         observed.iloc[60:62] = np.nan
@@ -56,6 +76,18 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(feature_spy.call_count,7)
             self.assertTrue(payload['is_historical_replay'])
             self.assertEqual(len(payload['predictions']),7)
+            # v2 did not store model_version in per-series metadata. Use the verified
+            # release identity rather than silently labelling those artifacts v3.
+            meta.pop('model_version')
+            (series/'metadata.json').write_text(json.dumps(meta))
+            v2 = infer(data,models,'EGG','JATIM',dt.date(2026,8,31),True,model_version='belipas-xgb-v2')
+            self.assertEqual(v2['model_version'], 'belipas-xgb-v2')
+            with self.assertRaisesRegex(ValueError, 'Model version is required'):
+                infer(data,models,'EGG','JATIM',dt.date(2026,8,31),True)
+            meta['model_version'] = 'test-model'
+            (series/'metadata.json').write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, 'differs from release'):
+                infer(data,models,'EGG','JATIM',dt.date(2026,8,31),True,model_version='belipas-xgb-v2')
             for horizon, row in enumerate(payload['predictions'],1):
                 self.assertEqual(row['forecast_date'],str(dt.date(2026,8,31)+dt.timedelta(days=horizon)))
                 self.assertEqual(row['predicted_price'],round(float(data.price.tail(7).mean()),2))

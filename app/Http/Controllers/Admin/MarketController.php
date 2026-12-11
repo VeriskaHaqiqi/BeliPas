@@ -7,6 +7,7 @@ use App\Models\Market;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MarketController extends Controller
@@ -17,11 +18,11 @@ class MarketController extends Controller
         $status = $request->query('status', 'all');
         $scope = $request->query('scope', 'all');
 
-        if (!in_array($status, ['all', 'active', 'inactive'], true)) {
+        if (! in_array($status, ['all', 'active', 'inactive'], true)) {
             $status = 'all';
         }
 
-        if (!in_array($scope, ['all', 'market', 'city', 'province', 'national'], true)) {
+        if (! in_array($scope, ['all', 'market', 'city', 'province', 'national'], true)) {
             $scope = 'all';
         }
 
@@ -29,10 +30,10 @@ class MarketController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'ilike', "%{$search}%")
-                  ->orWhere('name', 'ilike', "%{$search}%")
-                  ->orWhere('city', 'ilike', "%{$search}%")
-                  ->orWhere('province', 'ilike', "%{$search}%");
+                $q->whereLike('code', "%{$search}%")
+                    ->orWhereLike('name', "%{$search}%")
+                    ->orWhereLike('city', "%{$search}%")
+                    ->orWhereLike('province', "%{$search}%");
             });
         }
 
@@ -59,7 +60,7 @@ class MarketController extends Controller
     public function create(): View
     {
         return view('admin.markets.form', [
-            'market' => new Market(),
+            'market' => new Market,
         ]);
     }
 
@@ -78,7 +79,11 @@ class MarketController extends Controller
 
     public function update(Request $request, Market $market): RedirectResponse
     {
-        $market->update($this->validatedData($request, $market));
+        $validated = $this->validatedData($request, $market);
+        if ($market->priceRecords()->exists() && ($market->code !== $validated['code'] || $market->scope_type !== $validated['scope_type'])) {
+            throw ValidationException::withMessages(['code' => 'Kode dan cakupan pasar yang sudah memiliki harga tidak dapat diubah. Buat referensi baru untuk seri berbeda.']);
+        }
+        $market->update($validated);
 
         return redirect()->route('admin.markets.index')
             ->with('success', 'Pasar/wilayah berhasil diperbarui.');
@@ -86,7 +91,7 @@ class MarketController extends Controller
 
     public function toggleStatus(Market $market): RedirectResponse
     {
-        $market->update(['is_active' => !$market->is_active]);
+        $market->update(['is_active' => ! $market->is_active]);
 
         return redirect()->route('admin.markets.index')
             ->with('success', 'Status pasar/wilayah berhasil diubah.');

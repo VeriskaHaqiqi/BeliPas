@@ -34,7 +34,8 @@ def publish(data_path, training, output, asof, historical):
     data = load_data(data_path)
     forecasts = []
     for item in release['series']:
-        payload = infer(data, training/'models', item['commodity_code'], item['market_code'], asof, historical)
+        payload = infer(data, training/'models', item['commodity_code'], item['market_code'], asof, historical,
+                        model_version=release.get('model_version'))
         if payload['model_version'] != release['model_version'] or payload['unit'] != item['unit'] or payload['source_name'] != item['source_name']:
             raise ValueError('Release/inference metadata mismatch.')
         forecasts.append({**payload, 'market_scope_type': item['market_scope_type'], 'evaluation': item['evaluation']})

@@ -8,6 +8,8 @@ Default tetap `NullForecastProvider` dengan `BELIPAS_ML_MODE=unconfigured`. Inte
 
 ## Prasyarat dan artifact
 
+Pembaruan Admin Desember 2026: jalankan migration tambahan Admin terlebih dahulu di staging. Impor operasional sekarang tersedia di `/admin/prices`, dengan kontrak pada [status Admin](ADMIN_COMPLETION.md). Sumber/unit/scope untuk ekspor dibaca dari release, bukan label sumber yang diganti secara manual. Riwayat batch dan impor tersedia di `/admin/audit`.
+
 - Laravel 12, PHP 8.2+, PostgreSQL dan driver PDO PostgreSQL.
 - Python 3.11, dengan versi dependensi di `ml/requirements.txt`. Runtime yang diverifikasi: Windows Python 3.11.9 dan image Linux Python 3.11.
 - Release privat berisi `release.json` dan `models/<commodity>__<market>/metadata.json,h1.json,...,h7.json`.

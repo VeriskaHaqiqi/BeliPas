@@ -19,6 +19,9 @@
     @if(!$available)
         <div class="card"><div class="empty-state">Rekomendasi data operasional belum tersedia.</div></div>
     @else
+        @if($is_historical_replay ?? false)
+            <div class="ml-note"><strong>REPLAY HISTORIS</strong> — Rekomendasi berdasarkan forecast pada tanggal acuan historis, bukan saran pembelian untuk hari ini.</div>
+        @endif
         <div class="stat-grid" style="margin-bottom:20px">
             @foreach(['BUY NOW', 'WAIT', 'MONITOR'] as $signal)
                 <div class="card"><div class="stat-label">{{ $signal }}</div><div class="stat-number">{{ $counts[$signal] ?? 0 }}</div></div>

@@ -6,7 +6,7 @@ import pandas as pd
 import xgboost as xgb
 from train import HORIZONS, VERSION, dump, features, load_data, predict
 
-def infer(d, models, commodity, market, asof, historical=False):
+def infer(d, models, commodity, market, asof, historical=False, model_version=None):
     if any(not re.fullmatch(r"[A-Za-z0-9_-]{1,50}", code) for code in (commodity, market)):
         raise ValueError("Invalid series code.")
     today=dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
@@ -17,6 +17,11 @@ def infer(d, models, commodity, market, asof, historical=False):
     if len(g)<45: raise ValueError("Butuh minimal 45 observasi input untuk seri ini.")
     folder=Path(models)/f"{commodity}__{market}"
     m=json.loads((folder/"metadata.json").read_text())
+    version=m.get("model_version") or model_version
+    if not version:
+        raise ValueError("Model version is required in metadata or the verified release.")
+    if model_version and version != model_version:
+        raise ValueError("Model metadata version differs from release.")
     if len(g.unit.unique())!=1 or g.unit.iloc[0]!=m["unit"] or len(g.source_name.unique())!=1 or g.source_name.iloc[0]!=m["source_name"]:
         raise ValueError("Sumber/satuan input tidak cocok dengan model.")
     origin=g.date.max()
@@ -38,7 +43,6 @@ def infer(d, models, commodity, market, asof, historical=False):
         value=round(value,2)
         if not math.isfinite(value) or value<=0: raise ValueError(f"Prediksi H{h} tidak valid.")
         item.append({"horizon":h,"forecast_date":str(origin.date()+dt.timedelta(days=h)),"predicted_price":value})
-    version=m.get("model_version",VERSION)
     key=f"{commodity}__{market}-{origin.date()}-{version}"
     if historical: key+="-historical-replay"
     return {"run_key":key,"commodity_code":commodity,"market_code":market,

@@ -17,6 +17,10 @@
     <h1>Monitoring Forecasting</h1>
     <p class="subtitle">Status berasal dari ForecastProvider yang sama dengan halaman User. Halaman ini tidak menjalankan refresh inference.</p>
     <div class="ml-note">Forecast hanya ditandai tersedia jika provider mengembalikan payload yang lolos validasi dan cocok dengan referensi database. Hasil yang tidak tersedia dapat disebabkan bundle hilang, invalid, stale, atau tidak cocok; alasan rinci tidak diekspos oleh kontrak provider.</div>
+    <div class="ml-note"><strong>{{ $bundleStatus }}</strong>
+        <p>Batch terakhir: {{ $latestRun?->status ?? 'Belum dijalankan' }} · {{ $latestRun?->completed_at ?? '—' }}</p>
+        <p>Setelah data seluruh seri lengkap, PIC menjalankan <code>php artisan ml:refresh</code> di server. Seri berstatus belum tersedia tidak boleh dipakai untuk rekomendasi.</p>
+    </div>
     <div class="card table-wrap">
         <table>
             <thead><tr><th>Komoditas / Pasar</th><th>Status</th><th>Harga aktual</th><th>Tanggal acuan</th><th>Model / Generate</th><th>H+1 sampai H+7</th></tr></thead>

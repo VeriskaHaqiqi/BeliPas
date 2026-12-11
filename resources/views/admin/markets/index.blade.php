@@ -133,10 +133,12 @@
             Kelola komoditas dan lokasi acuan harga BeliPas.
         </p>
 
+        @if(auth()->user()->canManageAdmin('data'))
         <a href="{{ route('admin.markets.create') }}"
            class="market-button">
             + Tambah Pasar/Wilayah
         </a>
+        @endif
     </div>
 
     @if(session('success'))
@@ -260,6 +262,7 @@
                             </td>
                             <td>
                                 <div class="market-actions">
+                                @if(auth()->user()->canManageAdmin('data'))
                                     <a class="market-button secondary small"
                                        href="{{ route('admin.markets.edit', $market) }}">
                                         Edit
@@ -275,7 +278,11 @@
                                             {{ $market->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
-                                </div>
+
+                                @else
+                                    Hanya baca
+                                @endif
+                            </div>
                             </td>
                         </tr>
                     @empty
